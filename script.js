@@ -1,19 +1,33 @@
 // Sample team data - replace with your actual dataset
-const teamsData = [
-    { name: "New York Knights", city: "New York", state: "NY", lat: 40.7128, lon: -74.0060 },
-    { name: "Los Angeles Stars", city: "Los Angeles", state: "CA", lat: 34.0522, lon: -118.2437 },
-    { name: "Chicago Thunder", city: "Chicago", state: "IL", lat: 41.8781, lon: -87.6298 },
-    { name: "Houston Rockets", city: "Houston", state: "TX", lat: 29.7604, lon: -95.3698 },
-    { name: "Phoenix Suns", city: "Phoenix", state: "AZ", lat: 33.4484, lon: -112.0740 },
-    { name: "Philadelphia Warriors", city: "Philadelphia", state: "PA", lat: 39.9526, lon: -75.1652 },
-    { name: "Miami Heat", city: "Miami", state: "FL", lat: 25.7617, lon: -80.1918 },
-    { name: "Dallas Mavericks", city: "Dallas", state: "TX", lat: 32.7767, lon: -96.7970 },
-    { name: "Boston Celtics", city: "Boston", state: "MA", lat: 42.3601, lon: -71.0589 },
-    { name: "Seattle Storm", city: "Seattle", state: "WA", lat: 47.6062, lon: -122.3321 },
-    { name: "Denver Nuggets", city: "Denver", state: "CO", lat: 39.7392, lon: -104.9903 },
-    { name: "Atlanta Hawks", city: "Atlanta", state: "GA", lat: 33.7490, lon: -84.3880 }
-];
+const teamsData =[
+  { name: "Atlanta Hustle",       city: "Atlanta",        state: "GA", lat: 33.7537,  lon: -84.3863,  div: "South" },
+  { name: "Austin Sol",           city: "Austin",         state: "TX", lat: 30.3150,  lon: -97.8340,  div: "South" },
+  { name: "Boston Glory",         city: "Boston",         state: "MA", lat: 42.4184,  lon: -71.1062,  div: "East" },
+  { name: "Carolina Flyers",      city: "Charlotte",      state: "NC", lat: 35.2271,  lon: -80.8431,  div: "South" },
+  { name: "Chicago Union",        city: "Chicago",        state: "IL", lat: 41.8781,  lon: -87.6298,  div: "Central" },
+  { name: "Colorado Summit",      city: "Denver",         state: "CO", lat: 39.7392,  lon: -104.9903, div: "West" },
+  { name: "DC Breeze",            city: "Washington",     state: "DC", lat: 38.9072,  lon: -77.0369,  div: "East" },
+  { name: "Detroit Mechanix",     city: "Detroit",        state: "MI", lat: 42.3314,  lon: -83.0458,  div: "Central" },
+  { name: "Houston Havoc",        city: "Houston",        state: "TX", lat: 29.7604,  lon: -95.3698,  div: "South" },
+  { name: "Indianapolis AlleyCats",city:"Indianapolis",    state: "IN", lat: 39.7684,  lon: -86.1581,  div: "Central" },
+  { name: "Los Angeles Aviators", city: "Los Angeles",   state: "CA", lat: 34.0522,  lon: -118.2437, div: "South" },
+  { name: "Madison Radicals",     city: "Madison",        state: "WI", lat: 43.0731,  lon: -89.4012,  div: "Central" },
+  { name: "Minnesota Wind Chill", city: "Saint Paul",     state: "MN", lat: 44.9537,  lon: -93.0900,  div: "Central" },
+  { name: "Montreal Royal",       city: "Montreal",       state: "QC", lat: 45.5017,  lon: -73.5673,  div: "East" },
+  { name: "New York Empire",      city: "New York City",  state: "NY", lat: 40.7128,  lon: -74.0060,  div: "East" },
+  { name: "Oakland Spiders",      city: "Oakland",        state: "CA", lat: 37.8044,  lon: -122.2711,div: "West" },
+  { name: "Oregon Steel",         city: "Portland",       state: "OR", lat: 45.5051,  lon: -122.6750,div: "West" },
+  { name: "Philadelphia Phoenix", city: "Philadelphia",    state: "PA", lat: 39.9526,  lon: -75.1652, div: "East" },
+  { name: "Pittsburgh Thunderbirds",city:"Pittsburgh",     state:"PA", lat: 40.4406,  lon: -79.9959, div: "Central" },
+  { name: "Salt Lake Shred",      city: "Salt Lake City", state: "UT", lat: 40.7608,  lon: -111.8910,div: "West" },
+  { name: "San Diego Growlers",   city: "San Diego",      state: "CA", lat: 32.7157,  lon: -117.1611,div: "South" },
+  { name: "Seattle Cascades",     city: "Seattle",        state: "WA", lat: 47.6062,  lon: -122.3321,div: "West" },
+  { name: "Toronto Rush",         city: "Toronto",        state: "ON", lat: 43.6532,  lon: -79.3832, div: "East" },
+  { name: "Vegas Bighorns",       city: "Las Vegas",      state: "NV", lat: 36.1699,  lon: -115.1398,div: "West" }
+]
+;
 
+d3.csv('data/all_games_1024.csv')
 let currentTeam = null;
 
 // Map dimensions

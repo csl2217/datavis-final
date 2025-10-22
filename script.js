@@ -89,20 +89,21 @@ d3.json("https://cdn.jsdelivr.net/npm/us-atlas@3/states-10m.json").then(us => {
             tooltip.style("opacity", 0);
         });
 
-    teams.append("circle")
-        .attr("class", "team-circle")
-        .attr("r", 8);
-    teams.append("image")
-        .attr("xlink:href", d => d.logo)
-        .attr("x", 10) // offset to the right of the circle
-        .attr("y", -10) // vertically center logo
-        .attr("width", 20)
-        .attr("height", 20)
-        .attr("clip-path", "circle(10px at 10px 10px)");
-    teams.append("text")
-        .attr("class", "team-label")
-        .attr("dy", 20)
-        .text(d => d.city);
+    
+teams.append("image")
+    .attr("xlink:href", d => d.logo)
+    .attr("x", -12.5)   // center logo horizontally (half of width)
+    .attr("y", -12.5)   // center logo vertically (half of height)
+    .attr("width", 25)
+    .attr("height", 25)
+    .attr("clip-path", "circle(12.5px at 12.5px 12.5px)");
+
+// Add city name centered and offset below logo
+teams.append("text")
+    .attr("class", "team-label")
+    .attr("text-anchor", "middle")  // centers text under logo
+    .attr("dy",18)            // 25px logo height + 14px offset below
+    .text(d => d.city);
 });
 
 // Switch to team view

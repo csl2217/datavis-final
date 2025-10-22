@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sports League Map</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/topojson/3.0.2/topojson.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Sports League Map</h1>
+            <p class="subtitle">Explore teams across the nation</p>
+        </header>
+
+        <!-- Map View -->
+        <div id="map-view" class="view active">
+            <div id="map-container"></div>
+        </div>
+
+        <!-- Team Detail View -->
+        <div id="team-view" class="view">
+            <button class="back-button" onclick="showMapView()">← Back to Map</button>
+            <div class="team-header">
+                <div class="team-name" id="team-name"></div>
+                <div class="team-info" id="team-info"></div>
+            </div>
+            <div class="charts-grid">
+                <div class="chart-container">
+                    <div class="chart-title">Performance Over Time</div>
+                    <svg class="chart" id="chart1"></svg>
+                </div>
+                <div class="chart-container">
+                    <div class="chart-title">Season Statistics</div>
+                    <svg class="chart" id="chart2"></svg>
+                </div>
+                <div class="chart-container">
+                    <div class="chart-title">Player Metrics</div>
+                    <svg class="chart" id="chart3"></svg>
+                </div>
+                <div class="chart-container">
+                    <div class="chart-title">Win/Loss Distribution</div>
+                    <svg class="chart" id="chart4"></svg>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="tooltip" id="tooltip"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>

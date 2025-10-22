@@ -81,7 +81,7 @@ d3.json("https://cdn.jsdelivr.net/npm/us-atlas@3/states-10m.json").then(us => {
         .on("mouseover", function(event, d) {
             tooltip
                 .style("opacity", 1)
-                .html(`<strong>${d.name}</strong><br>${d.city}, ${d.state}`)
+                .html(`<strong>${d.name}</strong><br>${d.city}, ${d.state}<br><strong>Win Loss</strong><br>(Placeholder Data)`)
                 .style("left", (event.pageX + 10) + "px")
                 .style("top", (event.pageY - 10) + "px");
         })

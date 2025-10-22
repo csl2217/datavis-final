@@ -1,29 +1,29 @@
 // Sample team data - replace with your actual dataset
 const teamsData =[
-  { name: "Atlanta Hustle",       city: "Atlanta",        state: "GA", lat: 33.7537,  lon: -84.3863,  div: "South" },
-  { name: "Austin Sol",           city: "Austin",         state: "TX", lat: 30.3150,  lon: -97.8340,  div: "South" },
-  { name: "Boston Glory",         city: "Boston",         state: "MA", lat: 42.4184,  lon: -71.1062,  div: "East" },
-  { name: "Carolina Flyers",      city: "Charlotte",      state: "NC", lat: 35.2271,  lon: -80.8431,  div: "South" },
-  { name: "Chicago Union",        city: "Chicago",        state: "IL", lat: 41.8781,  lon: -87.6298,  div: "Central" },
-  { name: "Colorado Summit",      city: "Denver",         state: "CO", lat: 39.7392,  lon: -104.9903, div: "West" },
-  { name: "DC Breeze",            city: "Washington",     state: "DC", lat: 38.9072,  lon: -77.0369,  div: "East" },
-  { name: "Detroit Mechanix",     city: "Detroit",        state: "MI", lat: 42.3314,  lon: -83.0458,  div: "Central" },
-  { name: "Houston Havoc",        city: "Houston",        state: "TX", lat: 29.7604,  lon: -95.3698,  div: "South" },
-  { name: "Indianapolis AlleyCats",city:"Indianapolis",    state: "IN", lat: 39.7684,  lon: -86.1581,  div: "Central" },
-  { name: "Los Angeles Aviators", city: "Los Angeles",   state: "CA", lat: 34.0522,  lon: -118.2437, div: "South" },
-  { name: "Madison Radicals",     city: "Madison",        state: "WI", lat: 43.0731,  lon: -89.4012,  div: "Central" },
-  { name: "Minnesota Wind Chill", city: "Saint Paul",     state: "MN", lat: 44.9537,  lon: -93.0900,  div: "Central" },
-  { name: "Montreal Royal",       city: "Montreal",       state: "QC", lat: 45.5017,  lon: -73.5673,  div: "East" },
-  { name: "New York Empire",      city: "New York City",  state: "NY", lat: 40.7128,  lon: -74.0060,  div: "East" },
-  { name: "Oakland Spiders",      city: "Oakland",        state: "CA", lat: 37.8044,  lon: -122.2711,div: "West" },
-  { name: "Oregon Steel",         city: "Portland",       state: "OR", lat: 45.5051,  lon: -122.6750,div: "West" },
-  { name: "Philadelphia Phoenix", city: "Philadelphia",    state: "PA", lat: 39.9526,  lon: -75.1652, div: "East" },
-  { name: "Pittsburgh Thunderbirds",city:"Pittsburgh",     state:"PA", lat: 40.4406,  lon: -79.9959, div: "Central" },
-  { name: "Salt Lake Shred",      city: "Salt Lake City", state: "UT", lat: 40.7608,  lon: -111.8910,div: "West" },
-  { name: "San Diego Growlers",   city: "San Diego",      state: "CA", lat: 32.7157,  lon: -117.1611,div: "South" },
-  { name: "Seattle Cascades",     city: "Seattle",        state: "WA", lat: 47.6062,  lon: -122.3321,div: "West" },
-  { name: "Toronto Rush",         city: "Toronto",        state: "ON", lat: 43.6532,  lon: -79.3832, div: "East" },
-  { name: "Vegas Bighorns",       city: "Las Vegas",      state: "NV", lat: 36.1699,  lon: -115.1398,div: "West" }
+  { name: "Atlanta Hustle",       city: "Atlanta",        state: "GA", lat: 33.7537,  lon: -84.3863,  div: "South", logo: "logos/atlanta_hustle.png" },
+  { name: "Austin Sol",           city: "Austin",         state: "TX", lat: 30.3150,  lon: -97.8340,  div: "South", logo: "logos/austin_sol.png" },
+  { name: "Boston Glory",         city: "Boston",         state: "MA", lat: 42.4184,  lon: -71.1062,  div: "East" , logo: "logos/boston_glory.png" },
+  { name: "Carolina Flyers",      city: "Charlotte",      state: "NC", lat: 35.2271,  lon: -80.8431,  div: "South", logo: "logos/carolina_flyers.png" },
+  { name: "Chicago Union",        city: "Chicago",        state: "IL", lat: 41.8781,  lon: -87.6298,  div: "Central" ,  logo: "logos/chicago_union.png" },
+  { name: "Colorado Summit",      city: "Denver",         state: "CO", lat: 39.7392,  lon: -104.9903, div: "West",  logo: "logos/colorado_summit.png" },
+  { name: "DC Breeze",            city: "Washington",     state: "DC", lat: 38.9072,  lon: -77.0369,  div: "East", logo: "logos/dc_breeze.png" },
+  { name: "Detroit Mechanix",     city: "Detroit",        state: "MI", lat: 42.3314,  lon: -83.0458,  div: "Central", logo: "logos/detroit_mechanix.png" },
+  { name: "Houston Havoc",        city: "Houston",        state: "TX", lat: 29.7604,  lon: -95.3698,  div: "South", logo: "logos/houston_havoc.png" },
+  { name: "Indianapolis AlleyCats",city:"Indianapolis",    state: "IN", lat: 39.7684,  lon: -86.1581,  div: "Central",  logo: "logos/indianapolis_alleycats.png" },
+  { name: "Los Angeles Aviators", city: "Los Angeles",   state: "CA", lat: 34.0522,  lon: -118.2437, div: "South" , logo: "logos/los_angeles_aviators.png" },
+  { name: "Madison Radicals",     city: "Madison",        state: "WI", lat: 43.0731,  lon: -89.4012,  div: "Central",   logo: "logos/madison_radicals.png" },
+  { name: "Minnesota Wind Chill", city: "Saint Paul",     state: "MN", lat: 44.9537,  lon: -93.0900,  div: "Central",logo: "logos/minnesota_wind_chill.png" },
+  { name: "Montreal Royal",       city: "Montreal",       state: "QC", lat: 45.5017,  lon: -73.5673,  div: "East", logo: "logos/montreal_royal.png" },
+  { name: "New York Empire",      city: "New York City",  state: "NY", lat: 40.7128,  lon: -74.0060,  div: "East", logo: "logos/new_york_empire.png" },
+  { name: "Oakland Spiders",      city: "Oakland",        state: "CA", lat: 37.8044,  lon: -122.2711,div: "West" , logo: "logos/oakland_spiders.png" },
+  { name: "Oregon Steel",         city: "Portland",       state: "OR", lat: 45.5051,  lon: -122.6750,div: "West" , logo: "logos/oregon_steel.png" },
+  { name: "Philadelphia Phoenix", city: "Philadelphia",    state: "PA", lat: 39.9526,  lon: -75.1652, div: "East", logo: "logos/philadelphia_phoenix.png" },
+  { name: "Pittsburgh Thunderbirds",city:"Pittsburgh",     state:"PA", lat: 40.4406,  lon: -79.9959, div: "Central" , logo: "logos/pittsburgh_thunderbirds.png" },
+  { name: "Salt Lake Shred",      city: "Salt Lake City", state: "UT", lat: 40.7608,  lon: -111.8910,div: "West", logo: "logos/salt_lake_shred.png" },
+  { name: "San Diego Growlers",   city: "San Diego",      state: "CA", lat: 32.7157,  lon: -117.1611,div: "South", logo: "logos/san_diego_growlers.png" },
+  { name: "Seattle Cascades",     city: "Seattle",        state: "WA", lat: 47.6062,  lon: -122.3321,div: "West", logo: "logos/seattle_cascades.png" },
+  { name: "Toronto Rush",         city: "Toronto",        state: "ON", lat: 43.6532,  lon: -79.3832, div: "East" , logo: "logos/toronto_rush.png" },
+  { name: "Vegas Bighorns",       city: "Las Vegas",      state: "NV", lat: 36.1699,  lon: -115.1398,div: "West", logo: "logos/vegas_bighorns.png" }
 ]
 ;
 
@@ -92,7 +92,13 @@ d3.json("https://cdn.jsdelivr.net/npm/us-atlas@3/states-10m.json").then(us => {
     teams.append("circle")
         .attr("class", "team-circle")
         .attr("r", 8);
-
+    teams.append("image")
+        .attr("xlink:href", d => d.logo)
+        .attr("x", 10) // offset to the right of the circle
+        .attr("y", -10) // vertically center logo
+        .attr("width", 20)
+        .attr("height", 20)
+        .attr("clip-path", "circle(10px at 10px 10px)");
     teams.append("text")
         .attr("class", "team-label")
         .attr("dy", 20)

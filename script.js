@@ -28,18 +28,15 @@ const teamsData = [
 
 let currentTeam = null;
 let teamStats = {};
+let teamGameData = {};
 
 // Fetch team stats from UFA API
 async function fetchTeamStats() {
     try {
-        // Get current year
         const currentYear = new Date().getFullYear();
-        
-        // Fetch teams data for current year
         const response = await fetch(`https://www.backend.ufastats.com/api/v1/teams?years=${currentYear}`);
         const data = await response.json();
         
-        // Create a map of teamID to stats
         if (data && data.data) {
             data.data.forEach(team => {
                 teamStats[team.teamID] = {
@@ -55,6 +52,76 @@ async function fetchTeamStats() {
         console.log("Team stats loaded:", teamStats);
     } catch (error) {
         console.error("Error fetching team stats:", error);
+    }
+}
+
+// Fetch games for a specific team
+async function fetchTeamGames(teamID) {
+    try {
+        const currentYear = new Date().getFullYear();
+        const response = await fetch(`https://www.backend.ufastats.com/api/v1/games?date=${currentYear}&teamIDs=${teamID}&statuses=Final`);
+        const data = await response.json();
+        
+        if (data && data.data) {
+            return data.data.map(game => game.gameID);
+        }
+        return [];
+    } catch (error) {
+        console.error("Error fetching team games:", error);
+        return [];
+    }
+}
+
+// Fetch game events and extract goal data
+async function fetchGoalData(teamID) {
+    try {
+        const gameIDs = await fetchTeamGames(teamID);
+        console.log(`Found ${gameIDs.length} games for ${teamID}`);
+        
+        const goalConnections = {};
+        const playerNames = {};
+        
+        // Fetch player data to map IDs to names
+        const currentYear = new Date().getFullYear();
+        const playersResponse = await fetch(`https://www.backend.ufastats.com/api/v1/players?years=${currentYear}&teamIDs=${teamID}`);
+        const playersData = await playersResponse.json();
+        
+        if (playersData && playersData.data) {
+            playersData.data.forEach(player => {
+                playerNames[player.playerID] = `${player.firstName} ${player.lastName}`;
+            });
+        }
+        
+        // Fetch events for each game
+        for (const gameID of gameIDs) {
+            const eventsResponse = await fetch(`https://www.backend.ufastats.com/api/v1/gameEvents?gameID=${gameID}`);
+            const eventsData = await eventsResponse.json();
+            
+            if (eventsData && eventsData.data) {
+                // Determine if team is home or away
+                const gameResponse = await fetch(`https://www.backend.ufastats.com/api/v1/games?gameIDs=${gameID}`);
+                const gameData = await gameResponse.json();
+                
+                if (gameData && gameData.data && gameData.data[0]) {
+                    const game = gameData.data[0];
+                    const isHome = game.homeTeamID === teamID;
+                    const events = isHome ? eventsData.data.homeEvents : eventsData.data.awayEvents;
+                    
+                    // Process goal events (type 19)
+                    events.forEach(event => {
+                        if (event.type === 19 && event.thrower && event.receiver) {
+                            const key = `${event.thrower}-${event.receiver}`;
+                            goalConnections[key] = (goalConnections[key] || 0) + 1;
+                        }
+                    });
+                }
+            }
+        }
+        
+        return { goalConnections, playerNames };
+    } catch (error) {
+        console.error("Error fetching goal data:", error);
+        return { goalConnections: {}, playerNames: {} };
     }
 }
 
@@ -80,14 +147,11 @@ const tooltip = d3.select("#tooltip");
 
 // Initialize the map
 async function initMap() {
-    // First fetch team stats
     await fetchTeamStats();
     
-    // Then load and draw the map
     d3.json("https://cdn.jsdelivr.net/npm/us-atlas@3/states-10m.json").then(us => {
         const states = topojson.feature(us, us.objects.states);
 
-        // Draw states
         svg.append("g")
             .selectAll("path")
             .data(states.features)
@@ -96,7 +160,6 @@ async function initMap() {
             .attr("class", "state")
             .attr("d", path);
 
-        // Draw team circles
         const teams = svg.append("g")
             .selectAll("g")
             .data(teamsData)
@@ -151,11 +214,10 @@ async function initMap() {
     });
 }
 
-// Initialize the map when page loads
 initMap();
 
 // Switch to team view
-function showTeamView(team) {
+async function showTeamView(team) {
     currentTeam = team;
     document.getElementById("map-view").classList.remove("active");
     document.getElementById("team-view").classList.add("active");
@@ -172,7 +234,10 @@ function showTeamView(team) {
     }
     document.getElementById("team-info").textContent = infoText;
 
-    // Generate placeholder charts
+    // Fetch goal data for the team
+    const goalData = await fetchGoalData(team.teamID);
+    teamGameData[team.teamID] = goalData;
+
     generateChart1();
     generateChart2();
     generateChart3();
@@ -185,7 +250,6 @@ function showMapView() {
     document.getElementById("map-view").classList.add("active");
 }
 
-// Placeholder chart functions - replace with your actual data
 function generateChart1() {
     const data = Array.from({length: 10}, (_, i) => ({
         game: i + 1,
@@ -299,48 +363,345 @@ function generateChart2() {
 }
 
 function generateChart3() {
-    const data = Array.from({length: 8}, (_, i) => ({
-        player: `Player ${i + 1}`,
-        value: Math.random() * 100
-    }));
-
     const svg = d3.select("#chart3");
     svg.selectAll("*").remove();
 
-    const margin = {top: 20, right: 30, bottom: 40, left: 50};
-    const w = svg.node().clientWidth - margin.left - margin.right;
-    const h = 300 - margin.top - margin.bottom;
+    const goalData = teamGameData[currentTeam?.teamID];
+    
+    if (!goalData || Object.keys(goalData.goalConnections).length === 0) {
+        svg.append("text")
+            .attr("x", svg.node().clientWidth / 2)
+            .attr("y", 300)
+            .attr("text-anchor", "middle")
+            .style("font-size", "16px")
+            .style("fill", "#666")
+            .text("Loading goal data...");
+        return;
+    }
 
+    const { goalConnections, playerNames } = goalData;
+    
+    // Calculate goals thrown and received for each player
+    const goalsThrown = {};
+    const goalsReceived = {};
+    
+    Object.keys(playerNames).forEach(id => {
+        goalsThrown[id] = 0;
+        goalsReceived[id] = 0;
+    });
+    
+    Object.entries(goalConnections).forEach(([key, value]) => {
+        const [thrower, receiver] = key.split('-');
+        goalsThrown[thrower] = (goalsThrown[thrower] || 0) + value;
+        goalsReceived[receiver] = (goalsReceived[receiver] || 0) + value;
+    });
+    
+    // Sort players by goals thrown (for left side)
+    const playersByThrown = Object.keys(playerNames).sort((a, b) => {
+        return goalsThrown[b] - goalsThrown[a];
+    });
+    
+    // Sort players by goals received (for right side)
+    const playersByReceived = Object.keys(playerNames).sort((a, b) => {
+        return goalsReceived[b] - goalsReceived[a];
+    });
+    
+    // Build links for Sankey
+    const links = [];
+    
+    Object.entries(goalConnections).forEach(([key, value]) => {
+        const [thrower, receiver] = key.split('-');
+        links.push({
+            source: thrower,
+            target: receiver,
+            value: value
+        });
+    });
+    
+    // Create node list - each player appears twice (left and right)
+    const nodes = [];
+    const nodeMap = {};
+    let idx = 0;
+    
+    // Left side (throwers) - sorted by goals thrown
+    playersByThrown.forEach(id => {
+        nodeMap[`${id}-left`] = idx;
+        nodes.push({
+            id: id,
+            name: playerNames[id] || id,
+            type: 'thrower',
+            side: 'left',
+            count: goalsThrown[id]
+        });
+        idx++;
+    });
+    
+    // Right side (receivers) - sorted by goals received
+    playersByReceived.forEach(id => {
+        nodeMap[`${id}-right`] = idx;
+        nodes.push({
+            id: id,
+            name: playerNames[id] || id,
+            type: 'receiver',
+            side: 'right',
+            count: goalsReceived[id]
+        });
+        idx++;
+    });
+    
+    // Convert links to use indices (left to right only)
+    const indexedLinks = links.map(link => ({
+        source: nodeMap[`${link.source}-left`],
+        target: nodeMap[`${link.target}-right`],
+        value: link.value,
+        sourceId: link.source,
+        targetId: link.target
+    }));
+    
+    const margin = {top: 40, right: 150, bottom: 40, left: 150};
+    const w = svg.node().clientWidth - margin.left - margin.right;
+    const h = 600 - margin.top - margin.bottom;
+    
     const g = svg.append("g")
         .attr("transform", `translate(${margin.left},${margin.top})`);
-
-    const x = d3.scaleBand()
-        .domain(data.map(d => d.player))
-        .range([0, w])
-        .padding(0.2);
-
-    const y = d3.scaleLinear()
-        .domain([0, 100])
-        .range([h, 0]);
-
-    g.selectAll(".bar")
-        .data(data)
+    
+    // Add title
+    svg.append("text")
+        .attr("x", svg.node().clientWidth / 2)
+        .attr("y", 20)
+        .attr("text-anchor", "middle")
+        .style("font-size", "14px")
+        .style("font-weight", "600")
+        .style("fill", "#666")
+        .text("Goal Assists Network - Click a player to filter");
+    
+    // Create Sankey layout manually
+    const nodeWidth = 20;
+    const nodePadding = 12;
+    
+    // Position nodes
+    const leftNodes = nodes.filter(n => n.side === 'left');
+    const rightNodes = nodes.filter(n => n.side === 'right');
+    
+    const nodeHeight = Math.max(8, (h - (leftNodes.length - 1) * nodePadding) / leftNodes.length);
+    
+    leftNodes.forEach((node, i) => {
+        node.x0 = 0;
+        node.x1 = nodeWidth;
+        node.y0 = i * (nodeHeight + nodePadding);
+        node.y1 = node.y0 + nodeHeight;
+    });
+    
+    rightNodes.forEach((node, i) => {
+        node.x0 = w - nodeWidth;
+        node.x1 = w;
+        node.y0 = i * (nodeHeight + nodePadding);
+        node.y1 = node.y0 + nodeHeight;
+    });
+    
+    // State for filtering
+    let selectedPlayer = null;
+    let selectedSide = null;
+    
+    // Draw links
+    const linkGroup = g.append("g")
+        .attr("fill", "none");
+    
+    const linkPaths = linkGroup.selectAll("path")
+        .data(indexedLinks)
+        .enter()
+        .append("path")
+        .attr("class", "sankey-link")
+        .attr("d", link => {
+            const source = nodes[link.source];
+            const target = nodes[link.target];
+            
+            const path = d3.path();
+            const x0 = source.x1;
+            const x1 = target.x0;
+            const xi = d3.interpolateNumber(x0, x1);
+            const x2 = xi(0.5);
+            const y0 = (source.y0 + source.y1) / 2;
+            const y1 = (target.y0 + target.y1) / 2;
+            
+            path.moveTo(x0, y0);
+            path.bezierCurveTo(x2, y0, x2, y1, x1, y1);
+            
+            return path.toString();
+        })
+        .attr("stroke", "#667eea")
+        .attr("stroke-width", d => Math.max(2, d.value * 3))
+        .attr("stroke-opacity", 0.4)
+        .on("mouseover", function(event, d) {
+            d3.select(this)
+                .attr("stroke-opacity", 0.7)
+                .attr("stroke", "#764ba2");
+            
+            const source = nodes[d.source];
+            const target = nodes[d.target];
+            
+            tooltip
+                .style("opacity", 1)
+                .html(`<strong>${source.name}</strong> → <strong>${target.name}</strong><br>${d.value} goal${d.value > 1 ? 's' : ''}`)
+                .style("left", (event.pageX + 10) + "px")
+                .style("top", (event.pageY - 10) + "px");
+        })
+        .on("mouseout", function(event, d) {
+            if (!selectedPlayer) {
+                d3.select(this)
+                    .attr("stroke-opacity", 0.4)
+                    .attr("stroke", "#667eea");
+            } else {
+                updateFilter();
+            }
+            tooltip.style("opacity", 0);
+        });
+    
+    // Draw nodes
+    const nodeRects = g.append("g")
+        .selectAll("rect")
+        .data(nodes)
         .enter()
         .append("rect")
-        .attr("class", "bar")
-        .attr("x", d => x(d.player))
-        .attr("y", d => y(d.value))
-        .attr("width", x.bandwidth())
-        .attr("height", d => h - y(d.value));
-
-    g.append("g")
-        .attr("class", "axis")
-        .attr("transform", `translate(0,${h})`)
-        .call(d3.axisBottom(x));
-
-    g.append("g")
-        .attr("class", "axis")
-        .call(d3.axisLeft(y));
+        .attr("class", "sankey-node")
+        .attr("x", d => d.x0)
+        .attr("y", d => d.y0)
+        .attr("height", d => d.y1 - d.y0)
+        .attr("width", d => d.x1 - d.x0)
+        .attr("fill", d => d.side === 'left' ? "#667eea" : "#764ba2")
+        .attr("opacity", 1)
+        .style("cursor", "pointer");
+    
+    // Add labels
+    const labels = g.append("g")
+        .selectAll("text")
+        .data(nodes)
+        .enter()
+        .append("text")
+        .attr("class", "sankey-label")
+        .attr("x", d => d.side === 'left' ? d.x0 - 8 : d.x1 + 8)
+        .attr("y", d => (d.y0 + d.y1) / 2)
+        .attr("dy", "0.35em")
+        .attr("text-anchor", d => d.side === 'left' ? "end" : "start")
+        .attr("font-size", "13px")
+        .attr("font-weight", "500")
+        .attr("fill", "#333")
+        .style("cursor", "pointer")
+        .text(d => `${d.name} (${d.count})`)
+        .on("click", function(event, d) {
+            if (selectedPlayer === d.id && selectedSide === d.side) {
+                // Deselect
+                selectedPlayer = null;
+                selectedSide = null;
+            } else {
+                // Select
+                selectedPlayer = d.id;
+                selectedSide = d.side;
+            }
+            updateFilter();
+        })
+        .on("mouseover", function(event, d) {
+            if (!selectedPlayer || selectedPlayer !== d.id || selectedSide !== d.side) {
+                d3.select(this)
+                    .attr("font-weight", "700")
+                    .attr("fill", "#667eea");
+            }
+        })
+        .on("mouseout", function(event, d) {
+            if (!selectedPlayer || selectedPlayer !== d.id || selectedSide !== d.side) {
+                d3.select(this)
+                    .attr("font-weight", "500")
+                    .attr("fill", "#333");
+            }
+        });
+    
+    function updateFilter() {
+        if (!selectedPlayer) {
+            // Reset all
+            linkPaths
+                .attr("stroke-opacity", 0.4)
+                .attr("stroke", "#667eea");
+            nodeRects
+                .attr("opacity", 1);
+            labels
+                .attr("opacity", 1)
+                .attr("font-weight", "500")
+                .attr("fill", "#333");
+        } else {
+            // Filter based on selected player and side
+            linkPaths.each(function(d) {
+                let isRelevant = false;
+                if (selectedSide === 'left') {
+                    // Show throws from this player
+                    isRelevant = d.sourceId === selectedPlayer;
+                } else {
+                    // Show goals received by this player
+                    isRelevant = d.targetId === selectedPlayer;
+                }
+                
+                d3.select(this)
+                    .attr("stroke-opacity", isRelevant ? 0.7 : 0.05)
+                    .attr("stroke", isRelevant ? "#764ba2" : "#667eea");
+            });
+            
+            // Dim non-relevant nodes
+            nodeRects.each(function(d) {
+                let isRelevant = false;
+                if (selectedSide === 'left') {
+                    // Highlight thrower on left, receivers on right
+                    if (d.side === 'left') {
+                        isRelevant = d.id === selectedPlayer;
+                    } else {
+                        // Check if this receiver caught from selected thrower
+                        isRelevant = indexedLinks.some(link => 
+                            link.sourceId === selectedPlayer && link.targetId === d.id
+                        );
+                    }
+                } else {
+                    // Highlight receiver on right, throwers on left
+                    if (d.side === 'right') {
+                        isRelevant = d.id === selectedPlayer;
+                    } else {
+                        // Check if this thrower threw to selected receiver
+                        isRelevant = indexedLinks.some(link => 
+                            link.targetId === selectedPlayer && link.sourceId === d.id
+                        );
+                    }
+                }
+                
+                d3.select(this).attr("opacity", isRelevant ? 1 : 0.2);
+            });
+            
+            // Dim non-relevant labels and highlight selected
+            labels.each(function(d) {
+                let isRelevant = false;
+                if (selectedSide === 'left') {
+                    if (d.side === 'left') {
+                        isRelevant = d.id === selectedPlayer;
+                    } else {
+                        isRelevant = indexedLinks.some(link => 
+                            link.sourceId === selectedPlayer && link.targetId === d.id
+                        );
+                    }
+                } else {
+                    if (d.side === 'right') {
+                        isRelevant = d.id === selectedPlayer;
+                    } else {
+                        isRelevant = indexedLinks.some(link => 
+                            link.targetId === selectedPlayer && link.sourceId === d.id
+                        );
+                    }
+                }
+                
+                const isSelected = d.id === selectedPlayer && d.side === selectedSide;
+                
+                d3.select(this)
+                    .attr("opacity", isRelevant ? 1 : 0.3)
+                    .attr("font-weight", isSelected ? "700" : "500")
+                    .attr("fill", isSelected ? "#764ba2" : "#333");
+            });
+        }
+    }
 }
 
 function generateChart4() {

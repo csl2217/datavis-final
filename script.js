@@ -381,10 +381,15 @@ async function generateChart1() {
         .attr("width", 24)
         .attr("height", d => Math.abs(y(d.pointDiff) - y(0)))
         .attr("fill", d => {
-            if (d.pointDiff > 0) return "#22c55e";
-            if (d.pointDiff < 0) return "#ef4444";
-            return "#fbbf24";
-        })
+    if (d.pointDiff > 0) return "#22c55e";      // Win  → green
+    if (d.pointDiff < 0) return "#ef4444";      // Loss → red
+    return "#fbbf24";                           // Tie  → yellow (rare)
+})
+.style("fill", d => {
+    if (d.pointDiff > 0) return "#22c55e";
+    if (d.pointDiff < 0) return "#ef4444";
+    return "#fbbf24";
+})
         .attr("rx", 4);
 
     // Opponent logos
@@ -393,7 +398,7 @@ async function generateChart1() {
         .attr("width", 28)
         .attr("height", 28)
         .attr("x", -14)
-        .attr("y", d => d.pointDiff >= 0 ? y(d.pointDiff) - 23 : y(d.pointDiff))
+        .attr("y", d => d.pointDiff >= 0 ? y(d.pointDiff) - 28 : y(d.pointDiff))
         .attr("clip-path", "circle(14px at 14px 14px)")
         .on("error", function(event, d) {
             console.error(`Failed to load logo: ${d.opponentLogo}`);

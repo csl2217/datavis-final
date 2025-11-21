@@ -30,6 +30,11 @@ let currentTeam = null;
 let teamStats = {};
 let teamGameData = {};
 
+function getTeamName(teamID) {
+    const team = teamsData.find(t => t.teamID === teamID);
+    return team ? team.name : "Unknown";
+}
+
 // Fetch team stats from UFA API
 async function fetchTeamStats() {
     try {
@@ -143,8 +148,9 @@ async function fetchGoalData(teamID) {
         
         const goalConnections = {};
         const playerNames = {};
-        
-        // Fetch player data to map IDs to names
+        const receptionInfo = [];
+
+        // Player names (unchanged)
         const currentYear = 2025;
         const playersResponse = await fetch(`https://www.backend.ufastats.com/api/v1/players?years=${currentYear}&teamIDs=${teamID}`);
         const playersData = await playersResponse.json();
@@ -155,38 +161,55 @@ async function fetchGoalData(teamID) {
             });
         }
         
-        // Fetch events for each game
+        // Loop through each game
         for (const gameID of gameIDs) {
             const eventsResponse = await fetch(`https://www.backend.ufastats.com/api/v1/gameEvents?gameID=${gameID}`);
             const eventsData = await eventsResponse.json();
             
-            if (eventsData && eventsData.data) {
-                // Determine if team is home or away
-                const gameResponse = await fetch(`https://www.backend.ufastats.com/api/v1/games?gameIDs=${gameID}`);
-                const gameData = await gameResponse.json();
-                
-                if (gameData && gameData.data && gameData.data[0]) {
-                    const game = gameData.data[0];
-                    const isHome = game.homeTeamID === teamID;
-                    const events = isHome ? eventsData.data.homeEvents : eventsData.data.awayEvents;
-                    
-                    // Process goal events (type 19)
-                    if (events) {
-                        events.forEach(event => {
-                            if (event.type === 19 && event.thrower && event.receiver) {
-                                const key = `${event.thrower}-${event.receiver}`;
-                                goalConnections[key] = (goalConnections[key] || 0) + 1;
-                            }
+            if (!eventsData?.data) continue;
+
+            // Fetch game info to get opponent + date
+            const gameResponse = await fetch(`https://www.backend.ufastats.com/api/v1/games?gameIDs=${gameID}`);
+            const gameData = await gameResponse.json();
+            const game = gameData?.data?.[0];
+            if (!game) continue;
+
+            // THESE THREE LINES ARE NOW AT THE TOP — THIS FIXES EVERYTHING
+            const capitalize = str => str.charAt(0).toUpperCase() + str.slice(1);
+            const opponentID = game.homeTeamID === teamID ? game.awayTeamID : game.homeTeamID;
+            const opponentName = capitalize(opponentID);
+            const gameDate = new Date(game.startTimestamp).toLocaleDateString();
+
+            const isHome = game.homeTeamID === teamID;
+            const events = isHome ? eventsData.data.homeEvents : eventsData.data.awayEvents;
+            
+            if (events) {
+                events.forEach(event => {
+                    if (event.type === 19 && event.thrower && event.receiver) {
+                        const key = `${event.thrower}-${event.receiver}`;
+                        goalConnections[key] = (goalConnections[key] || 0) + 1;
+
+                        receptionInfo.push({
+                            x: event.receiverX,
+                            y: event.receiverY,
+                            thrower: event.thrower,
+                            receiver: event.receiver,
+                            throwerName: playerNames[event.thrower] || event.thrower,
+                            receiverName: playerNames[event.receiver] || event.receiver,
+                            opponent: opponentName,   // Now works
+                            date: gameDate            // Now works
                         });
                     }
-                }
+                });
             }
         }
-        
-        return { goalConnections, playerNames };
+
+        console.log(`Loaded ${receptionInfo.length} goals with opponent + date`);
+        return { goalConnections, playerNames, receptionInfo };
+
     } catch (error) {
-        console.error("Error fetching goal data:", error);
-        return { goalConnections: {}, playerNames: {} };
+        console.error("fetchGoalData failed:", error);
+        return { goalConnections: {}, playerNames: {}, receptionInfo: [] };
     }
 }
 
@@ -448,62 +471,108 @@ async function generateChart1() {
 }
 
 // Chart 2: Season Statistics
-function generateChart2() {
-    const stats = teamStats[currentTeam?.teamID];
-    
-    let data;
-    if (stats) {
-        data = [
-            {category: "Wins", value: stats.wins},
-            {category: "Losses", value: stats.losses}
-        ];
-        if (stats.ties > 0) {
-            data.push({category: "Ties", value: stats.ties});
-        }
-    } else {
-        data = [
-            {category: "Wins", value: 0},
-            {category: "Losses", value: 0}
-        ];
-    }
-
+async function generateChart2() {
     const svg = d3.select("#chart2");
     svg.selectAll("*").remove();
 
-    const margin = {top: 20, right: 30, bottom: 40, left: 50};
-    const w = svg.node().clientWidth - margin.left - margin.right;
-    const h = 300 - margin.top - margin.bottom;
+    const data = await fetchGoalData(currentTeam.teamID);  // ← correct name
+
+    if (!data?.receptionInfo || Object.keys(data.receptionInfo).length === 0) {
+        svg.append("text")
+            .attr("x", "50%").attr("y", "50%")
+            .attr("text-anchor", "middle")
+            .attr("fill", "#666")
+            .attr("font-size", "18px")
+            .text("No goal location data");
+        return;
+    }
+
+    const { receptionInfo, playerNames } = data;
+
+    const goals = Object.values(receptionInfo).map(g => ({
+        x: g.x,
+        y: g.y,
+        thrower: playerNames[g.thrower] || g.thrower,
+        receiver: playerNames[g.receiver] || g.receiver,
+        opponent: g.opponent,
+        date: g.date
+    }));
+
+    const margin = { top: 40, right: 40, bottom: 50, left: 60 };
+    const width = svg.node().clientWidth - margin.left - margin.right;
+    const height = 300 - margin.top - margin.bottom;
 
     const g = svg.append("g")
         .attr("transform", `translate(${margin.left},${margin.top})`);
 
-    const x = d3.scaleBand()
-        .domain(data.map(d => d.category))
-        .range([0, w])
-        .padding(0.3);
+    const xScale = d3.scaleLinear().domain([-27, 27]).range([0, width]);
+    const yScale = d3.scaleLinear().domain([100, 120]).range([height, 0]);
 
-    const y = d3.scaleLinear()
-        .domain([0, d3.max(data, d => d.value) || 1])
-        .range([h, 0]);
+    // Endzone
+    g.append("rect")
+        .attr("width", width).attr("height", height)
+        .attr("fill", "#ecfdf5")
+        .attr("stroke", "#166534")
+        .attr("stroke-width", 4);
 
-    g.selectAll(".bar")
-        .data(data)
+    // Goal line (y = 100)
+    g.append("line")
+        .attr("x1", 0).attr("y1", yScale(100))
+        .attr("x2", width).attr("y2", yScale(100))
+        .attr("stroke", "#dc2626")
+        .attr("stroke-width", 6);
+
+    g.append("text")
+        .attr("x", width / 2).attr("y", yScale(100) - 12)
+        .attr("text-anchor", "middle")
+        .attr("fill", "#dc2626")
+        .attr("font-weight", "bold")
+        .attr("font-size", "14px")
+        .text("GOAL LINE");
+
+    // Brick line (y = 120)
+    g.append("line")
+        .attr("x1", 0).attr("y1", yScale(120))
+        .attr("x2", width).attr("y2", yScale(120))
+        .attr("stroke", "#166534")
+        .attr("stroke-width", 3)
+        .attr("stroke-dasharray", "8,6");
+
+    // Goal dots
+    g.selectAll(".goal-dot")
+        .data(goals)
         .enter()
-        .append("rect")
-        .attr("class", "bar")
-        .attr("x", d => x(d.category))
-        .attr("y", d => y(d.value))
-        .attr("width", x.bandwidth())
-        .attr("height", d => h - y(d.value));
+        .append("circle")
+        .attr("cx", d => xScale(d.x))
+        .attr("cy", d => yScale(d.y))
+        .attr("r", 8)
+        .attr("fill", "#22c55e")
+        .attr("stroke", "#166534")
+        .attr("stroke-width", 2.5)
+        .attr("opacity", 0.92)
+        .style("cursor", "pointer")
+        .on("mouseover", function(event, d) {
+            d3.select("#tooltip")
+                .style("opacity", 1)
+                .style("left", (event.pageX + 15) + "px")
+                .style("top", (event.pageY - 10) + "px")
+                .html(`
+                    <strong style="font-size:15px;">${d.thrower} to ${d.receiver}</strong><br>
+                    vs ${d.opponent}<br>
+                    ${d.date}
+                `);
+        })
+        .on("mouseout", () => d3.select("#tooltip").style("opacity", 0));
 
-    g.append("g")
-        .attr("class", "axis")
-        .attr("transform", `translate(0,${h})`)
-        .call(d3.axisBottom(x));
-
-    g.append("g")
-        .attr("class", "axis")
-        .call(d3.axisLeft(y));
+    // Title
+    svg.append("text")
+        .attr("x", svg.node().clientWidth / 2)
+        .attr("y", 26)
+        .attr("text-anchor", "middle")
+        .attr("font-weight", "700")
+        .attr("font-size", "17px")
+        .attr("fill", "#166534")
+        .text(`2025 Goal Receptions • ${goals.length} Total`);
 }
 
 // Chart 3: Goal Assists Network (Sankey)
@@ -568,18 +637,8 @@ function generateChart3() {
     const nodeMap = {};
     let idx = 0;
     
-       // Only include players with at least one assist OR one goal received
-    const activePlayerIds = new Set([
-        ...Object.keys(goalsThrown).filter(id => goalsThrown[id] > 0),
-        ...Object.keys(goalsReceived).filter(id => goalsReceived[id] > 0)
-    ]);
-
-    // Re-sort only active players
-    const activePlayersByThrown = playersByThrown.filter(id => goalsThrown[id] > 0);
-    const activePlayersByReceived = playersByReceived.filter(id => goalsReceived[id] > 0);
-
-    // Left side: only players with assists (sorted by assists)
-    activePlayersByThrown.forEach(id => {
+    // Left side (throwers) - sorted by goals thrown
+    playersByThrown.forEach(id => {
         nodeMap[`${id}-left`] = idx;
         nodes.push({
             id: id,
@@ -590,9 +649,9 @@ function generateChart3() {
         });
         idx++;
     });
-
-    // Right side: only players with goals received (sorted by goals received)
-    activePlayersByReceived.forEach(id => {
+    
+    // Right side (receivers) - sorted by goals received
+    playersByReceived.forEach(id => {
         nodeMap[`${id}-right`] = idx;
         nodes.push({
             id: id,

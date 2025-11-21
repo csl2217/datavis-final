@@ -33,7 +33,7 @@ let teamGameData = {};
 // Fetch team stats from UFA API
 async function fetchTeamStats() {
     try {
-        const currentYear = new Date().getFullYear();
+        const currentYear = 2025;
         const response = await fetch(`https://www.backend.ufastats.com/api/v1/teams?years=${currentYear}`);
         const data = await response.json();
         
@@ -55,34 +55,97 @@ async function fetchTeamStats() {
     }
 }
 
-// Fetch games for a specific team
+// Fetch all games for the selected team (for Chart 1)
 async function fetchTeamGames(teamID) {
     try {
-        const currentYear = new Date().getFullYear();
-        const response = await fetch(`https://www.backend.ufastats.com/api/v1/games?date=${currentYear}&teamIDs=${teamID}&statuses=Final`);
-        const data = await response.json();
+        const currentYear = 2025;
+        const dateRange = `${currentYear}-01-01:${currentYear}-12-31`;
+        const url = `https://www.backend.ufastats.com/api/v1/games?teamIDs=${teamID}&date=${encodeURIComponent(dateRange)}`;
         
-        if (data && data.data) {
-            return data.data.map(game => game.gameID);
+        console.log(`Fetching games: ${url}`);
+        const response = await fetch(url);
+        const data = await response.json();
+        console.log(`Games API Response:`, data);
+
+        if (!data?.data || data.data.length === 0) {
+            console.error("API returned no games");
+            return [];
         }
-        return [];
+
+        console.log(`Total games returned: ${data.data.length}`);
+
+        return data.data
+            .map(game => {
+                const isHome = game.homeTeamID === teamID;
+                const oppTeamID = isHome ? game.awayTeamID : game.homeTeamID;
+                
+                const ourScore = isHome ? game.homeScore : game.awayScore;
+                const oppScore = isHome ? game.awayScore : game.homeScore;
+
+                // Skip if status is explicitly "Upcoming"
+                if (game.status === "Upcoming") {
+                    return null;
+                }
+
+                // Find opponent team data
+                const opponentData = teamsData.find(t => t.teamID === oppTeamID);
+                
+                const opponentName = opponentData?.name || oppTeamID;
+                const opponentLogo = opponentData?.logo || `https://via.placeholder.com/30x30/667eea/ffffff?text=${oppTeamID.substring(0,3).toUpperCase()}`;
+
+                return {
+                    date: new Date(game.startTimestamp),
+                    pointDiff: ourScore - oppScore,
+                    result: ourScore > oppScore ? 'win' : (ourScore < oppScore ? 'loss' : 'tie'),
+                    opponentLogo: opponentLogo,
+                    opponentName: opponentName,
+                    opponentID: oppTeamID,
+                    status: game.status
+                };
+            })
+            .filter(Boolean)
+            .sort((a, b) => a.date - b.date);
     } catch (error) {
         console.error("Error fetching team games:", error);
         return [];
     }
 }
 
-// Fetch game events and extract goal data
+// Fetch game IDs for goal data (for Chart 3)
+async function fetchTeamGameIDs(teamID) {
+    try {
+        const currentYear = 2025;
+        const dateRange = `${currentYear}-01-01:${currentYear}-12-31`;
+        const url = `https://www.backend.ufastats.com/api/v1/games?teamIDs=${teamID}&date=${encodeURIComponent(dateRange)}`;
+        
+        console.log(`Fetching game IDs: ${url}`);
+        const response = await fetch(url);
+        const data = await response.json();
+        
+        if (data && data.data) {
+            // Filter out upcoming games
+            return data.data
+                .filter(game => game.status !== "Upcoming")
+                .map(game => game.gameID);
+        }
+        return [];
+    } catch (error) {
+        console.error("Error fetching team game IDs:", error);
+        return [];
+    }
+}
+
+// Fetch game events and extract goal data (for Chart 3)
 async function fetchGoalData(teamID) {
     try {
-        const gameIDs = await fetchTeamGames(teamID);
+        const gameIDs = await fetchTeamGameIDs(teamID);
         console.log(`Found ${gameIDs.length} games for ${teamID}`);
         
         const goalConnections = {};
         const playerNames = {};
         
         // Fetch player data to map IDs to names
-        const currentYear = new Date().getFullYear();
+        const currentYear = 2025;
         const playersResponse = await fetch(`https://www.backend.ufastats.com/api/v1/players?years=${currentYear}&teamIDs=${teamID}`);
         const playersData = await playersResponse.json();
         
@@ -108,12 +171,14 @@ async function fetchGoalData(teamID) {
                     const events = isHome ? eventsData.data.homeEvents : eventsData.data.awayEvents;
                     
                     // Process goal events (type 19)
-                    events.forEach(event => {
-                        if (event.type === 19 && event.thrower && event.receiver) {
-                            const key = `${event.thrower}-${event.receiver}`;
-                            goalConnections[key] = (goalConnections[key] || 0) + 1;
-                        }
-                    });
+                    if (events) {
+                        events.forEach(event => {
+                            if (event.type === 19 && event.thrower && event.receiver) {
+                                const key = `${event.thrower}-${event.receiver}`;
+                                goalConnections[key] = (goalConnections[key] || 0) + 1;
+                            }
+                        });
+                    }
                 }
             }
         }
@@ -234,10 +299,11 @@ async function showTeamView(team) {
     }
     document.getElementById("team-info").textContent = infoText;
 
-    // Fetch goal data for the team
+    // Fetch goal data for Chart 3
     const goalData = await fetchGoalData(team.teamID);
     teamGameData[team.teamID] = goalData;
 
+    // Generate all charts
     generateChart1();
     generateChart2();
     generateChart3();
@@ -250,59 +316,133 @@ function showMapView() {
     document.getElementById("map-view").classList.add("active");
 }
 
-function generateChart1() {
-    const data = Array.from({length: 10}, (_, i) => ({
-        game: i + 1,
-        value: Math.random() * 100 + 50
-    }));
+// Chart 1: Performance Over Time
+async function generateChart1() {
+    if (!currentTeam) return;
 
+    const games = await fetchTeamGames(currentTeam.teamID);
+    console.log(`Rendering ${games.length} games for chart`);
+    
     const svg = d3.select("#chart1");
     svg.selectAll("*").remove();
+    
+    if (games.length === 0) {
+        svg.append("text")
+            .attr("x", "50%")
+            .attr("y", "50%")
+            .attr("text-anchor", "middle")
+            .attr("font-size", "16px")
+            .attr("fill", "#666")
+            .text("No game data available");
+        return;
+    }
 
-    const margin = {top: 20, right: 30, bottom: 40, left: 50};
-    const w = svg.node().clientWidth - margin.left - margin.right;
-    const h = 300 - margin.top - margin.bottom;
+    const margin = { top: 40, right: 60, bottom: 50, left: 60 };
+    const width = svg.node().clientWidth - margin.left - margin.right;
+    const height = 300 - margin.top - margin.bottom;
 
     const g = svg.append("g")
         .attr("transform", `translate(${margin.left},${margin.top})`);
 
-    const x = d3.scaleLinear()
-        .domain([1, 10])
-        .range([0, w]);
+    // Use band scale for even spacing
+    const x = d3.scaleBand()
+        .domain(games.map((d, i) => i))
+        .range([0, width])
+        .padding(0.3);
 
+    const maxDiff = d3.max(games, d => Math.abs(d.pointDiff)) || 10;
     const y = d3.scaleLinear()
-        .domain([0, d3.max(data, d => d.value)])
-        .range([h, 0]);
+        .domain([-maxDiff, maxDiff])
+        .range([height, 0]);
 
-    const line = d3.line()
-        .x(d => x(d.game))
-        .y(d => y(d.value))
-        .curve(d3.curveMonotoneX);
+    // Zero line
+    g.append("line")
+        .attr("x1", 0)
+        .attr("x2", width)
+        .attr("y1", y(0))
+        .attr("y2", y(0))
+        .attr("stroke", "#666")
+        .attr("stroke-width", 1.5)
+        .attr("stroke-dasharray", "5,5");
 
-    g.append("path")
-        .datum(data)
-        .attr("class", "line")
-        .attr("d", line);
-
-    g.selectAll(".dot")
-        .data(data)
+    // Bars + opponent logos
+    const barGroups = g.selectAll(".bar-group")
+        .data(games)
         .enter()
-        .append("circle")
-        .attr("class", "dot")
-        .attr("cx", d => x(d.game))
-        .attr("cy", d => y(d.value))
-        .attr("r", 4);
+        .append("g")
+        .attr("class", "bar-group")
+        .attr("transform", (d, i) => `translate(${x(i) + x.bandwidth() / 2},0)`);
 
+    // Bars with green for wins, red for losses
+    barGroups.append("rect")
+        .attr("class", "bar")
+        .attr("x", -12)
+        .attr("y", d => d.pointDiff >= 0 ? y(d.pointDiff) : y(0))
+        .attr("width", 24)
+        .attr("height", d => Math.abs(y(d.pointDiff) - y(0)))
+        .attr("fill", d => {
+            if (d.pointDiff > 0) return "#22c55e";
+            if (d.pointDiff < 0) return "#ef4444";
+            return "#fbbf24";
+        })
+        .attr("rx", 4);
+
+    // Opponent logos
+    barGroups.append("image")
+        .attr("xlink:href", d => d.opponentLogo)
+        .attr("width", 28)
+        .attr("height", 28)
+        .attr("x", -14)
+        .attr("y", d => d.pointDiff >= 0 ? y(d.pointDiff) - 23 : y(d.pointDiff))
+        .attr("clip-path", "circle(14px at 14px 14px)")
+        .on("error", function(event, d) {
+            console.error(`Failed to load logo: ${d.opponentLogo}`);
+            d3.select(this).attr("xlink:href", `https://via.placeholder.com/30x30/667eea/ffffff?text=${d.opponentName.substring(0,2)}`);
+        });
+
+    // Tooltip on hover
+    barGroups.append("title")
+        .text(d => `${d.opponentName}\n${Math.abs(d.pointDiff)} point ${d.result}\n${d.date.toLocaleDateString()}\nStatus: ${d.status || 'Final'}`);
+
+    // Month indicators
+    const monthFormat = d3.timeFormat("%b");
+    
+    if (games.length > 0) {
+        g.append("text")
+            .attr("x", 0)
+            .attr("y", height + 35)
+            .attr("text-anchor", "start")
+            .attr("font-size", "12px")
+            .attr("fill", "#666")
+            .text(monthFormat(games[0].date));
+    }
+    
+    let lastMonth = games[0].date.getMonth();
+    
+    games.forEach((game, i) => {
+        if (i === 0) return;
+        
+        const currentMonth = game.date.getMonth();
+        if (currentMonth !== lastMonth) {
+            const xPos = (x(i - 1) + x.bandwidth() + x(i)) / 2;
+            g.append("text")
+                .attr("x", xPos)
+                .attr("y", height + 35)
+                .attr("text-anchor", "middle")
+                .attr("font-size", "12px")
+                .attr("fill", "#666")
+                .text(monthFormat(game.date));
+        }
+        lastMonth = currentMonth;
+    });
+
+    // Y-axis
     g.append("g")
         .attr("class", "axis")
-        .attr("transform", `translate(0,${h})`)
-        .call(d3.axisBottom(x).ticks(10));
-
-    g.append("g")
-        .attr("class", "axis")
-        .call(d3.axisLeft(y));
+        .call(d3.axisLeft(y).ticks(5));
 }
 
+// Chart 2: Season Statistics
 function generateChart2() {
     const stats = teamStats[currentTeam?.teamID];
     
@@ -317,9 +457,8 @@ function generateChart2() {
         }
     } else {
         data = [
-            {category: "Wins", value: 45},
-            {category: "Losses", value: 37},
-            {category: "Ties", value: 10}
+            {category: "Wins", value: 0},
+            {category: "Losses", value: 0}
         ];
     }
 
@@ -339,7 +478,7 @@ function generateChart2() {
         .padding(0.3);
 
     const y = d3.scaleLinear()
-        .domain([0, d3.max(data, d => d.value)])
+        .domain([0, d3.max(data, d => d.value) || 1])
         .range([h, 0]);
 
     g.selectAll(".bar")
@@ -362,6 +501,7 @@ function generateChart2() {
         .call(d3.axisLeft(y));
 }
 
+// Chart 3: Goal Assists Network (Sankey)
 function generateChart3() {
     const svg = d3.select("#chart3");
     svg.selectAll("*").remove();
@@ -704,12 +844,12 @@ function generateChart3() {
     }
 }
 
+// Chart 4: Win/Loss Distribution
 function generateChart4() {
     const stats = teamStats[currentTeam?.teamID];
     
     let data;
     if (stats) {
-        const totalGames = stats.wins + stats.losses + stats.ties;
         data = [
             {label: "Wins", value: stats.wins},
             {label: "Losses", value: stats.losses}
@@ -719,9 +859,8 @@ function generateChart4() {
         }
     } else {
         data = [
-            {label: "Wins", value: 45},
-            {label: "Losses", value: 37},
-            {label: "Ties", value: 10}
+            {label: "Wins", value: 0},
+            {label: "Losses", value: 0}
         ];
     }
 

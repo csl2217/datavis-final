@@ -568,8 +568,18 @@ function generateChart3() {
     const nodeMap = {};
     let idx = 0;
     
-    // Left side (throwers) - sorted by goals thrown
-    playersByThrown.forEach(id => {
+       // Only include players with at least one assist OR one goal received
+    const activePlayerIds = new Set([
+        ...Object.keys(goalsThrown).filter(id => goalsThrown[id] > 0),
+        ...Object.keys(goalsReceived).filter(id => goalsReceived[id] > 0)
+    ]);
+
+    // Re-sort only active players
+    const activePlayersByThrown = playersByThrown.filter(id => goalsThrown[id] > 0);
+    const activePlayersByReceived = playersByReceived.filter(id => goalsReceived[id] > 0);
+
+    // Left side: only players with assists (sorted by assists)
+    activePlayersByThrown.forEach(id => {
         nodeMap[`${id}-left`] = idx;
         nodes.push({
             id: id,
@@ -580,9 +590,9 @@ function generateChart3() {
         });
         idx++;
     });
-    
-    // Right side (receivers) - sorted by goals received
-    playersByReceived.forEach(id => {
+
+    // Right side: only players with goals received (sorted by goals received)
+    activePlayersByReceived.forEach(id => {
         nodeMap[`${id}-right`] = idx;
         nodes.push({
             id: id,

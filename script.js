@@ -33,7 +33,7 @@ let teamStats = {};
 async function fetchTeamStats() {
     try {
         // Get current year
-        const currentYear = new Date().getFullYear();
+        const currentYear = 2025;
         
         // Fetch teams data for current year
         const response = await fetch(`https://www.backend.ufastats.com/api/v1/teams?years=${currentYear}`);
@@ -57,7 +57,59 @@ async function fetchTeamStats() {
         console.error("Error fetching team stats:", error);
     }
 }
+// Fetch all games for the selected team in the current season
+// Fixed version – correct date range + anti-mangling
+async function fetchTeamGames(teamID) {
+    const currentYear = 2025;
+    const dateRange = `${currentYear}-01-01:${currentYear}-12-31`;
+    const url = `https://www.backend.ufastats.com/api/v1/games?teamIDs=${teamID}&date=${encodeURIComponent(dateRange)}`;
+    
+    console.log(`Fetching: ${url}`);
+    const response = await fetch(url);
+    const data = await response.json();
+    console.log(`API Response:`, data);
 
+    if (!data?.data || data.data.length === 0) {
+        console.error("API returned no games");
+        return [];
+    }
+
+    console.log(`Total games returned: ${data.data.length}`);
+
+    return data.data
+        .map(game => {
+            // API returns homeTeamID and awayTeamID as strings, not objects
+            const isHome = game.homeTeamID === teamID;
+            const oppTeamID = isHome ? game.awayTeamID : game.homeTeamID;
+            
+            const ourScore = isHome ? game.homeScore : game.awayScore;
+            const oppScore = isHome ? game.awayScore : game.homeScore;
+
+            // Only skip if status is explicitly "Upcoming"
+            if (game.status === "Upcoming") {
+                return null;
+            }
+
+            // Find opponent team data from our teamsData array
+            const opponentData = teamsData.find(t => t.teamID === oppTeamID);
+            
+            // Get opponent info
+            const opponentName = opponentData?.name || oppTeamID;
+            const opponentLogo = opponentData?.logo || `https://via.placeholder.com/30x30/667eea/ffffff?text=${oppTeamID.substring(0,3).toUpperCase()}`;
+
+            return {
+                date: new Date(game.startTimestamp),
+                pointDiff: ourScore - oppScore,
+                result: ourScore > oppScore ? 'win' : (ourScore < oppScore ? 'loss' : 'tie'),
+                opponentLogo: opponentLogo,
+                opponentName: opponentName,
+                opponentID: oppTeamID,
+                status: game.status
+            };
+        })
+        .filter(Boolean)
+        .sort((a, b) => a.date - b.date);
+}
 // Map dimensions
 const width = document.getElementById('map-container').clientWidth;
 const height = 600;
@@ -186,57 +238,135 @@ function showMapView() {
 }
 
 // Placeholder chart functions - replace with your actual data
-function generateChart1() {
-    const data = Array.from({length: 10}, (_, i) => ({
-        game: i + 1,
-        value: Math.random() * 100 + 50
-    }));
+async function generateChart1() {
+    if (!currentTeam) return;
+
+    const games = await fetchTeamGames(currentTeam.teamID);
+    console.log(`Rendering ${games.length} games for chart`);
+    
+    if (games.length === 0) {
+        d3.select("#chart1").html("<text x='50%' y='50%' text-anchor='middle' font-size='16'>No game data available</text>");
+        return;
+    }
 
     const svg = d3.select("#chart1");
     svg.selectAll("*").remove();
 
-    const margin = {top: 20, right: 30, bottom: 40, left: 50};
-    const w = svg.node().clientWidth - margin.left - margin.right;
-    const h = 300 - margin.top - margin.bottom;
+    const margin = { top: 40, right: 60, bottom: 50, left: 60 };
+    const width = svg.node().clientWidth - margin.left - margin.right;
+    const height = 300 - margin.top - margin.bottom;
 
     const g = svg.append("g")
         .attr("transform", `translate(${margin.left},${margin.top})`);
 
-    const x = d3.scaleLinear()
-        .domain([1, 10])
-        .range([0, w]);
+    // Use band scale for even spacing
+    const x = d3.scaleBand()
+        .domain(games.map((d, i) => i))
+        .range([0, width])
+        .padding(0.3);
 
+    const maxDiff = d3.max(games, d => Math.abs(d.pointDiff)) || 10;
     const y = d3.scaleLinear()
-        .domain([0, d3.max(data, d => d.value)])
-        .range([h, 0]);
+        .domain([-maxDiff, maxDiff])
+        .range([height, 0]);
 
-    const line = d3.line()
-        .x(d => x(d.game))
-        .y(d => y(d.value))
-        .curve(d3.curveMonotoneX);
+    // Zero line
+    g.append("line")
+        .attr("x1", 0)
+        .attr("x2", width)
+        .attr("y1", y(0))
+        .attr("y2", y(0))
+        .attr("stroke", "#666")
+        .attr("stroke-width", 1.5)
+        .attr("stroke-dasharray", "5,5");
 
-    g.append("path")
-        .datum(data)
-        .attr("class", "line")
-        .attr("d", line);
-
-    g.selectAll(".dot")
-        .data(data)
+    // Bars + opponent logos
+    const barGroups = g.selectAll(".bar-group")
+        .data(games)
         .enter()
-        .append("circle")
-        .attr("class", "dot")
-        .attr("cx", d => x(d.game))
-        .attr("cy", d => y(d.value))
-        .attr("r", 4);
+        .append("g")
+        .attr("class", "bar-group")
+        .attr("transform", (d, i) => `translate(${x(i) + x.bandwidth() / 2},0)`);
 
+    // Bars with green for wins, red for losses
+    barGroups.append("rect")
+        .attr("class", "bar")
+        .attr("x", -12)
+        .attr("y", d => d.pointDiff >= 0 ? y(d.pointDiff) : y(0))
+        .attr("width", 24)
+        .attr("height", d => Math.abs(y(d.pointDiff) - y(0)))
+        .attr("fill", d => {
+    if (d.pointDiff > 0) return "#22c55e";      // Win  → green
+    if (d.pointDiff < 0) return "#ef4444";      // Loss → red
+    return "#fbbf24";                           // Tie  → yellow (rare)
+})
+.style("fill", d => {
+    if (d.pointDiff > 0) return "#22c55e";
+    if (d.pointDiff < 0) return "#ef4444";
+    return "#fbbf24";
+})
+        .attr("rx", 4);
+
+    // Opponent logos (below for wins, above for losses)
+    barGroups.append("image")
+        .attr("xlink:href", d => d.opponentLogo)
+        .attr("width", 28)
+        .attr("height", 28)
+        .attr("x", -14)
+        .attr("y", d => d.pointDiff >= 0 
+            ? y(d.pointDiff) - 23
+            : y(d.pointDiff))
+        .attr("clip-path", "circle(14px at 14px 14px)")
+        .on("error", function(event, d) {
+            console.error(`Failed to load logo: ${d.opponentLogo}`);
+            d3.select(this).attr("xlink:href", `https://via.placeholder.com/30x30/667eea/ffffff?text=${d.opponentName.substring(0,2)}`);
+        });
+
+    // Tooltip on hover
+    barGroups.append("title")
+        .text(d => `${d.opponentName}\n${Math.abs(d.pointDiff)} point ${d.result}\n${d.date.toLocaleDateString()}\nStatus: ${d.status || 'Final'}`);
+
+    // Month indicators
+    const monthFormat = d3.timeFormat("%b");
+    
+    // Add first month at x=0
+    if (games.length > 0) {
+        g.append("text")
+            .attr("x", 0)
+            .attr("y", height + 35)
+            .attr("text-anchor", "start")
+            .attr("font-size", "12px")
+            .attr("fill", "#666")
+            .text(monthFormat(games[0].date));
+    }
+    
+    // Add month labels when month changes
+    let lastMonth = games[0].date.getMonth();
+    
+    games.forEach((game, i) => {
+        if (i === 0) return; // Skip first game since we already labeled it
+        
+        const currentMonth = game.date.getMonth();
+        if (currentMonth !== lastMonth) {
+            // Place month label between games
+            const xPos = (x(i - 1) + x.bandwidth() + x(i)) / 2;
+            g.append("text")
+                .attr("x", xPos)
+                .attr("y", height + 35)
+                .attr("text-anchor", "middle")
+                .attr("font-size", "12px")
+                .attr("fill", "#666")
+                .text(monthFormat(game.date));
+        }
+        lastMonth = currentMonth;
+    });
+
+    // Y-axis
     g.append("g")
         .attr("class", "axis")
-        .attr("transform", `translate(0,${h})`)
-        .call(d3.axisBottom(x).ticks(10));
+        .call(d3.axisLeft(y).ticks(5));
 
-    g.append("g")
-        .attr("class", "axis")
-        .call(d3.axisLeft(y));
+    
 }
 
 function generateChart2() {

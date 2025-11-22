@@ -154,6 +154,8 @@ async function fetchGoalData(teamID) {
                 playerNames[player.playerID] = `${player.firstName} ${player.lastName}`;
             });
         }
+        playerNames["unknown_player"] = "Unknown Player";
+
         
         // Fetch events for each game
         for (const gameID of gameIDs) {
@@ -174,7 +176,14 @@ async function fetchGoalData(teamID) {
                     if (events) {
                         events.forEach(event => {
                             if (event.type === 19 && event.thrower && event.receiver) {
-                                const key = `${event.thrower}-${event.receiver}`;
+                                function normalizeID(id) {
+                                    if (!id || id === "unknown") return "unknown_player";
+                                    return id;
+                                }
+                                const thrower = normalizeID(event.thrower);
+                                const receiver = normalizeID(event.receiver);
+
+                                const key = `${thrower}-${receiver}`;
                                 goalConnections[key] = (goalConnections[key] || 0) + 1;
                             }
                         });
@@ -182,7 +191,10 @@ async function fetchGoalData(teamID) {
                 }
             }
         }
-        
+        console.log("Goal event player IDs:", Object.keys(goalConnections));
+        console.log("Player list IDs:", Object.keys(playerNames));
+        console.log("Player list names:", playerNames);
+
         return { goalConnections, playerNames };
     } catch (error) {
         console.error("Error fetching goal data:", error);
@@ -600,6 +612,8 @@ function generateChart3() {
     const activePlayersByThrown = playersByThrown.filter(id => goalsThrown[id] > 0);
     const activePlayersByReceived = playersByReceived.filter(id => goalsReceived[id] > 0);
 
+
+
     // Left side: only players with assists (sorted by assists)
     activePlayersByThrown.forEach(id => {
         nodeMap[`${id}-left`] = idx;
@@ -634,6 +648,16 @@ function generateChart3() {
         sourceId: link.source,
         targetId: link.target
     }));
+
+    const cleanedLinks = indexedLinks.filter(l =>
+        nodes[l.source] !== undefined && nodes[l.target] !== undefined
+    );
+
+
+    indexedLinks.forEach(l => {
+        if (!nodes[l.source]) console.log("Missing source node:", l);
+        if (!nodes[l.target]) console.log("Missing target node:", l);
+    });
     
     const margin = {top: 40, right: 150, bottom: 40, left: 150};
     const w = svg.node().clientWidth - margin.left - margin.right;

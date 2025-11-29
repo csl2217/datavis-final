@@ -1,39 +1,34 @@
 // Team data with UFA team IDs mapped
 const teamsData = [
-    { name: "Atlanta Hustle", city: "Atlanta", state: "GA", lat: 33.7537, lon: -84.3863, div: "South", logo: "logos/atlanta_hustle.png", teamID: "hustle" },
-    { name: "Austin Sol", city: "Austin", state: "TX", lat: 30.3150, lon: -97.8340, div: "South", logo: "logos/austin_sol.png", teamID: "sol" },
-    { name: "Boston Glory", city: "Boston", state: "MA", lat: 42.4184, lon: -71.1062, div: "East", logo: "logos/boston_glory.png", teamID: "glory" },
-    { name: "Carolina Flyers", city: "Charlotte", state: "NC", lat: 35.2271, lon: -80.8431, div: "South", logo: "logos/carolina_flyers.png", teamID: "flyers" },
-    { name: "Chicago Union", city: "Chicago", state: "IL", lat: 41.8781, lon: -87.6298, div: "Central", logo: "logos/chicago_union.png", teamID: "union" },
-    { name: "Colorado Summit", city: "Denver", state: "CO", lat: 39.7392, lon: -104.9903, div: "West", logo: "logos/colorado_summit.png", teamID: "summit" },
-    { name: "DC Breeze", city: "Washington", state: "DC", lat: 38.9072, lon: -77.0369, div: "East", logo: "logos/dc_breeze.png", teamID: "breeze" },
-    { name: "Detroit Mechanix", city: "Detroit", state: "MI", lat: 42.3314, lon: -83.0458, div: "Central", logo: "logos/detroit_mechanix.png", teamID: "mechanix" },
-    { name: "Houston Havoc", city: "Houston", state: "TX", lat: 29.7604, lon: -95.3698, div: "South", logo: "logos/houston_havoc.png", teamID: "havoc" },
-    { name: "Indianapolis AlleyCats", city: "Indianapolis", state: "IN", lat: 39.7684, lon: -86.1581, div: "Central", logo: "logos/indianapolis_alleycats.png", teamID: "alleycats" },
-    { name: "Los Angeles Aviators", city: "Los Angeles", state: "CA", lat: 34.0522, lon: -118.2437, div: "South", logo: "logos/los_angeles_aviators.png", teamID: "aviators" },
-    { name: "Madison Radicals", city: "Madison", state: "WI", lat: 43.0731, lon: -89.4012, div: "Central", logo: "logos/madison_radicals.png", teamID: "radicals" },
-    { name: "Minnesota Wind Chill", city: "Saint Paul", state: "MN", lat: 44.9537, lon: -93.0900, div: "Central", logo: "logos/minnesota_wind_chill.png", teamID: "windchill" },
-    { name: "Montreal Royal", city: "Montreal", state: "QC", lat: 45.5017, lon: -73.5673, div: "East", logo: "logos/montreal_royal.png", teamID: "royal" },
-    { name: "New York Empire", city: "New York City", state: "NY", lat: 40.7128, lon: -74.0060, div: "East", logo: "logos/new_york_empire.png", teamID: "empire" },
-    { name: "Oakland Spiders", city: "Oakland", state: "CA", lat: 37.8044, lon: -122.2711, div: "West", logo: "logos/oakland_spiders.png", teamID: "spiders" },
-    { name: "Oregon Steel", city: "Portland", state: "OR", lat: 45.5051, lon: -122.6750, div: "West", logo: "logos/oregon_steel.png", teamID: "steel" },
-    { name: "Philadelphia Phoenix", city: "Philadelphia", state: "PA", lat: 39.9526, lon: -75.1652, div: "East", logo: "logos/philadelphia_phoenix.png", teamID: "phoenix" },
-    { name: "Pittsburgh Thunderbirds", city: "Pittsburgh", state: "PA", lat: 40.4406, lon: -79.9959, div: "Central", logo: "logos/pittsburgh_thunderbirds.png", teamID: "thunderbirds" },
-    { name: "Salt Lake Shred", city: "Salt Lake City", state: "UT", lat: 40.7608, lon: -111.8910, div: "West", logo: "logos/salt_lake_shred.png", teamID: "shred" },
-    { name: "San Diego Growlers", city: "San Diego", state: "CA", lat: 32.7157, lon: -117.1611, div: "South", logo: "logos/san_diego_growlers.png", teamID: "growlers" },
-    { name: "Seattle Cascades", city: "Seattle", state: "WA", lat: 47.6062, lon: -122.3321, div: "West", logo: "logos/seattle_cascades.png", teamID: "cascades" },
-    { name: "Toronto Rush", city: "Toronto", state: "ON", lat: 43.6532, lon: -79.3832, div: "East", logo: "logos/toronto_rush.png", teamID: "rush" },
-    { name: "Vegas Bighorns", city: "Las Vegas", state: "NV", lat: 36.1699, lon: -115.1398, div: "West", logo: "logos/vegas_bighorns.png", teamID: "bighorns" }
+    { name: "Atlanta Hustle", city: "Atlanta", state: "GA", lat: 33.7537, lon: -84.3863, div: "South", logo: "logos/atlanta_hustle.png", teamID: "hustle", primaryColor: "#7817cdff", secondaryColor: "#808080ff" },
+    { name: "Austin Sol", city: "Austin", state: "TX", lat: 30.3150, lon: -97.8340, div: "South", logo: "logos/austin_sol.png", teamID: "sol", primaryColor: "#3535fbff", secondaryColor: "#eb5516ff" },
+    { name: "Boston Glory", city: "Boston", state: "MA", lat: 42.4184, lon: -71.1062, div: "East", logo: "logos/boston_glory.png", teamID: "glory", primaryColor: "#000000ff", secondaryColor: "#d19844ff" },
+    { name: "Carolina Flyers", city: "Charlotte", state: "NC", lat: 35.2271, lon: -80.8431, div: "South", logo: "logos/carolina_flyers.png", teamID: "flyers", primaryColor: "#be1919ff", secondaryColor: "#384380ff" },
+    { name: "Chicago Union", city: "Chicago", state: "IL", lat: 41.8781, lon: -87.6298, div: "Central", logo: "logos/chicago_union.png", teamID: "union", primaryColor: "#0d02aeff", secondaryColor: "#44d5faff" },
+    { name: "Colorado Summit", city: "Denver", state: "CO", lat: 39.7392, lon: -104.9903, div: "West", logo: "logos/colorado_summit.png", teamID: "summit", primaryColor: "#143852ff", secondaryColor: "#90b4c9ff" },
+    { name: "DC Breeze", city: "Washington", state: "DC", lat: 38.9072, lon: -77.0369, div: "East", logo: "logos/dc_breeze.png", teamID: "breeze", primaryColor: "#002B5C", secondaryColor: "#bf0521ff" },
+    { name: "Detroit Mechanix", city: "Detroit", state: "MI", lat: 42.3314, lon: -83.0458, div: "Central", logo: "logos/detroit_mechanix.png", teamID: "mechanix", primaryColor: "#8d0219ff", secondaryColor: "#323232ff" },
+    { name: "Houston Havoc", city: "Houston", state: "TX", lat: 29.7604, lon: -95.3698, div: "South", logo: "logos/houston_havoc.png", teamID: "havoc", primaryColor: "#199a91ff", secondaryColor: "#fcff4bff" },
+    { name: "Indianapolis AlleyCats", city: "Indianapolis", state: "IN", lat: 39.7684, lon: -86.1581, div: "Central", logo: "logos/indianapolis_alleycats.png", teamID: "alleycats", primaryColor: "#002D62", secondaryColor: "#FDBB30" },
+    { name: "Los Angeles Aviators", city: "Los Angeles", state: "CA", lat: 34.0522, lon: -118.2437, div: "South", logo: "logos/los_angeles_aviators.png", teamID: "aviators", primaryColor: "#a53434ff", secondaryColor: "#96abd6ff" },
+    { name: "Madison Radicals", city: "Madison", state: "WI", lat: 43.0731, lon: -89.4012, div: "Central", logo: "logos/madison_radicals.png", teamID: "radicals", primaryColor: "#1e466dff", secondaryColor: "#c2c449ff" },
+    { name: "Minnesota Wind Chill", city: "Saint Paul", state: "MN", lat: 44.9537, lon: -93.0900, div: "Central", logo: "logos/minnesota_wind_chill.png", teamID: "windchill", primaryColor: "#5c77a9ff", secondaryColor: "#063152ff" },
+    { name: "Montreal Royal", city: "Montreal", state: "QC", lat: 45.5017, lon: -73.5673, div: "East", logo: "logos/montreal_royal.png", teamID: "royal", primaryColor: "#302e74ff", secondaryColor: "#ea7100ff" },
+    { name: "New York Empire", city: "New York City", state: "NY", lat: 40.7128, lon: -74.0060, div: "East", logo: "logos/new_york_empire.png", teamID: "empire", primaryColor: "#4dcb2aff", secondaryColor: "#4d4d4dff" },
+    { name: "Oakland Spiders", city: "Oakland", state: "CA", lat: 37.8044, lon: -122.2711, div: "West", logo: "logos/oakland_spiders.png", teamID: "spiders", primaryColor: "#fec300ff", secondaryColor: "#000000ff" },
+    { name: "Oregon Steel", city: "Portland", state: "OR", lat: 45.5051, lon: -122.6750, div: "West", logo: "logos/oregon_steel.png", teamID: "steel", primaryColor: "#024e74ff", secondaryColor: "#a4035bff" },
+    { name: "Philadelphia Phoenix", city: "Philadelphia", state: "PA", lat: 39.9526, lon: -75.1652, div: "East", logo: "logos/philadelphia_phoenix.png", teamID: "phoenix", primaryColor: "#b80c00ff", secondaryColor: "#ffba24ff" },
+    { name: "Pittsburgh Thunderbirds", city: "Pittsburgh", state: "PA", lat: 40.4406, lon: -79.9959, div: "Central", logo: "logos/pittsburgh_thunderbirds.png", teamID: "thunderbirds", primaryColor: "#ffc516ff", secondaryColor: "#4a4a4aff" },
+    { name: "Salt Lake Shred", city: "Salt Lake City", state: "UT", lat: 40.7608, lon: -111.8910, div: "West", logo: "logos/salt_lake_shred.png", teamID: "shred", primaryColor: "#003cadff", secondaryColor: "#FFC72C" },
+    { name: "San Diego Growlers", city: "San Diego", state: "CA", lat: 32.7157, lon: -117.1611, div: "South", logo: "logos/san_diego_growlers.png", teamID: "growlers", primaryColor: "#e62626ff", secondaryColor: "#000000ff" },
+    { name: "Seattle Cascades", city: "Seattle", state: "WA", lat: 47.6062, lon: -122.3321, div: "West", logo: "logos/seattle_cascades.png", teamID: "cascades", primaryColor: "#0C2340", secondaryColor: "#1879baff" },
+    { name: "Toronto Rush", city: "Toronto", state: "ON", lat: 43.6532, lon: -79.3832, div: "East", logo: "logos/toronto_rush.png", teamID: "rush", primaryColor: "#cf133cff", secondaryColor: "#000000" },
+    { name: "Vegas Bighorns", city: "Las Vegas", state: "NV", lat: 36.1699, lon: -115.1398, div: "West", logo: "logos/vegas_bighorns.png", teamID: "bighorns", primaryColor: "#a7572fff", secondaryColor: "#000000" }
 ];
 
 let currentTeam = null;
 let teamStats = {};
 let teamGameData = {};
-
-function getTeamName(teamID) {
-    const team = teamsData.find(t => t.teamID === teamID);
-    return team ? team.name : "Unknown";
-}
 
 // Fetch team stats from UFA API
 async function fetchTeamStats() {
@@ -148,9 +143,8 @@ async function fetchGoalData(teamID) {
         
         const goalConnections = {};
         const playerNames = {};
-        const receptionInfo = [];
-
-        // Player names (unchanged)
+        
+        // Fetch player data to map IDs to names
         const currentYear = 2025;
         const playersResponse = await fetch(`https://www.backend.ufastats.com/api/v1/players?years=${currentYear}&teamIDs=${teamID}`);
         const playersData = await playersResponse.json();
@@ -160,56 +154,51 @@ async function fetchGoalData(teamID) {
                 playerNames[player.playerID] = `${player.firstName} ${player.lastName}`;
             });
         }
+        playerNames["unknown_player"] = "Unknown Player";
+
         
-        // Loop through each game
+        // Fetch events for each game
         for (const gameID of gameIDs) {
             const eventsResponse = await fetch(`https://www.backend.ufastats.com/api/v1/gameEvents?gameID=${gameID}`);
             const eventsData = await eventsResponse.json();
             
-            if (!eventsData?.data) continue;
+            if (eventsData && eventsData.data) {
+                // Determine if team is home or away
+                const gameResponse = await fetch(`https://www.backend.ufastats.com/api/v1/games?gameIDs=${gameID}`);
+                const gameData = await gameResponse.json();
+                
+                if (gameData && gameData.data && gameData.data[0]) {
+                    const game = gameData.data[0];
+                    const isHome = game.homeTeamID === teamID;
+                    const events = isHome ? eventsData.data.homeEvents : eventsData.data.awayEvents;
+                    
+                    // Process goal events (type 19)
+                    if (events) {
+                        events.forEach(event => {
+                            if (event.type === 19 && event.thrower && event.receiver) {
+                                function normalizeID(id) {
+                                    if (!id || id === "unknown") return "unknown_player";
+                                    return id;
+                                }
+                                const thrower = normalizeID(event.thrower);
+                                const receiver = normalizeID(event.receiver);
 
-            // Fetch game info to get opponent + date
-            const gameResponse = await fetch(`https://www.backend.ufastats.com/api/v1/games?gameIDs=${gameID}`);
-            const gameData = await gameResponse.json();
-            const game = gameData?.data?.[0];
-            if (!game) continue;
-
-            // THESE THREE LINES ARE NOW AT THE TOP — THIS FIXES EVERYTHING
-            const capitalize = str => str.charAt(0).toUpperCase() + str.slice(1);
-            const opponentID = game.homeTeamID === teamID ? game.awayTeamID : game.homeTeamID;
-            const opponentName = capitalize(opponentID);
-            const gameDate = new Date(game.startTimestamp).toLocaleDateString();
-
-            const isHome = game.homeTeamID === teamID;
-            const events = isHome ? eventsData.data.homeEvents : eventsData.data.awayEvents;
-            
-            if (events) {
-                events.forEach(event => {
-                    if (event.type === 19 && event.thrower && event.receiver) {
-                        const key = `${event.thrower}-${event.receiver}`;
-                        goalConnections[key] = (goalConnections[key] || 0) + 1;
-
-                        receptionInfo.push({
-                            x: event.receiverX,
-                            y: event.receiverY,
-                            thrower: event.thrower,
-                            receiver: event.receiver,
-                            throwerName: playerNames[event.thrower] || event.thrower,
-                            receiverName: playerNames[event.receiver] || event.receiver,
-                            opponent: opponentName,   // Now works
-                            date: gameDate            // Now works
+                                const key = `${thrower}-${receiver}`;
+                                goalConnections[key] = (goalConnections[key] || 0) + 1;
+                            }
                         });
                     }
-                });
+                }
             }
         }
+        console.log("Goal event player IDs:", Object.keys(goalConnections));
+        console.log("Player list IDs:", Object.keys(playerNames));
+        console.log("Player list names:", playerNames);
 
-        console.log(`Loaded ${receptionInfo.length} goals with opponent + date`);
-        return { goalConnections, playerNames, receptionInfo };
-
+        return { goalConnections, playerNames };
     } catch (error) {
-        console.error("fetchGoalData failed:", error);
-        return { goalConnections: {}, playerNames: {}, receptionInfo: [] };
+        console.error("Error fetching goal data:", error);
+        return { goalConnections: {}, playerNames: {} };
     }
 }
 
@@ -309,6 +298,9 @@ async function showTeamView(team) {
     currentTeam = team;
     document.getElementById("map-view").classList.remove("active");
     document.getElementById("team-view").classList.add("active");
+
+    // Apply team colors
+    applyTeamColors(team.primaryColor, team.secondaryColor);
     
     document.getElementById("team-name").textContent = team.name;
     
@@ -331,6 +323,25 @@ async function showTeamView(team) {
     generateChart2();
     generateChart3();
     generateChart4();
+}
+
+// Apply team colors dynamically
+function applyTeamColors(primaryColor, secondaryColor) {
+    // Update team header background
+    const teamHeader = document.querySelector('.team-header');
+    if (teamHeader) {
+        teamHeader.style.background = `linear-gradient(135deg, ${primaryColor} 0%, ${secondaryColor} 100%)`;
+    }
+
+    // Set Sankey CSS variables
+    document.documentElement.style.setProperty('--primaryColor', primaryColor);
+    document.documentElement.style.setProperty('--secondaryColor', secondaryColor);
+    
+    // Store colors globally for chart use
+    window.currentTeamColors = {
+        primary: primaryColor,
+        secondary: secondaryColor
+    };
 }
 
 // Switch back to map view
@@ -471,108 +482,62 @@ async function generateChart1() {
 }
 
 // Chart 2: Season Statistics
-async function generateChart2() {
+function generateChart2() {
+    const stats = teamStats[currentTeam?.teamID];
+    
+    let data;
+    if (stats) {
+        data = [
+            {category: "Wins", value: stats.wins},
+            {category: "Losses", value: stats.losses}
+        ];
+        if (stats.ties > 0) {
+            data.push({category: "Ties", value: stats.ties});
+        }
+    } else {
+        data = [
+            {category: "Wins", value: 0},
+            {category: "Losses", value: 0}
+        ];
+    }
+
     const svg = d3.select("#chart2");
     svg.selectAll("*").remove();
 
-    const data = await fetchGoalData(currentTeam.teamID);  // ← correct name
-
-    if (!data?.receptionInfo || Object.keys(data.receptionInfo).length === 0) {
-        svg.append("text")
-            .attr("x", "50%").attr("y", "50%")
-            .attr("text-anchor", "middle")
-            .attr("fill", "#666")
-            .attr("font-size", "18px")
-            .text("No goal location data");
-        return;
-    }
-
-    const { receptionInfo, playerNames } = data;
-
-    const goals = Object.values(receptionInfo).map(g => ({
-        x: g.x,
-        y: g.y,
-        thrower: playerNames[g.thrower] || g.thrower,
-        receiver: playerNames[g.receiver] || g.receiver,
-        opponent: g.opponent,
-        date: g.date
-    }));
-
-    const margin = { top: 40, right: 40, bottom: 50, left: 60 };
-    const width = svg.node().clientWidth - margin.left - margin.right;
-    const height = 300 - margin.top - margin.bottom;
+    const margin = {top: 20, right: 30, bottom: 40, left: 50};
+    const w = svg.node().clientWidth - margin.left - margin.right;
+    const h = 300 - margin.top - margin.bottom;
 
     const g = svg.append("g")
         .attr("transform", `translate(${margin.left},${margin.top})`);
 
-    const xScale = d3.scaleLinear().domain([-27, 27]).range([0, width]);
-    const yScale = d3.scaleLinear().domain([100, 120]).range([height, 0]);
+    const x = d3.scaleBand()
+        .domain(data.map(d => d.category))
+        .range([0, w])
+        .padding(0.3);
 
-    // Endzone
-    g.append("rect")
-        .attr("width", width).attr("height", height)
-        .attr("fill", "#ecfdf5")
-        .attr("stroke", "#166534")
-        .attr("stroke-width", 4);
+    const y = d3.scaleLinear()
+        .domain([0, d3.max(data, d => d.value) || 1])
+        .range([h, 0]);
 
-    // Goal line (y = 100)
-    g.append("line")
-        .attr("x1", 0).attr("y1", yScale(100))
-        .attr("x2", width).attr("y2", yScale(100))
-        .attr("stroke", "#dc2626")
-        .attr("stroke-width", 6);
-
-    g.append("text")
-        .attr("x", width / 2).attr("y", yScale(100) - 12)
-        .attr("text-anchor", "middle")
-        .attr("fill", "#dc2626")
-        .attr("font-weight", "bold")
-        .attr("font-size", "14px")
-        .text("GOAL LINE");
-
-    // Brick line (y = 120)
-    g.append("line")
-        .attr("x1", 0).attr("y1", yScale(120))
-        .attr("x2", width).attr("y2", yScale(120))
-        .attr("stroke", "#166534")
-        .attr("stroke-width", 3)
-        .attr("stroke-dasharray", "8,6");
-
-    // Goal dots
-    g.selectAll(".goal-dot")
-        .data(goals)
+    g.selectAll(".bar")
+        .data(data)
         .enter()
-        .append("circle")
-        .attr("cx", d => xScale(d.x))
-        .attr("cy", d => yScale(d.y))
-        .attr("r", 8)
-        .attr("fill", "#22c55e")
-        .attr("stroke", "#166534")
-        .attr("stroke-width", 2.5)
-        .attr("opacity", 0.92)
-        .style("cursor", "pointer")
-        .on("mouseover", function(event, d) {
-            d3.select("#tooltip")
-                .style("opacity", 1)
-                .style("left", (event.pageX + 15) + "px")
-                .style("top", (event.pageY - 10) + "px")
-                .html(`
-                    <strong style="font-size:15px;">${d.thrower} to ${d.receiver}</strong><br>
-                    vs ${d.opponent}<br>
-                    ${d.date}
-                `);
-        })
-        .on("mouseout", () => d3.select("#tooltip").style("opacity", 0));
+        .append("rect")
+        .attr("class", "bar")
+        .attr("x", d => x(d.category))
+        .attr("y", d => y(d.value))
+        .attr("width", x.bandwidth())
+        .attr("height", d => h - y(d.value));
 
-    // Title
-    svg.append("text")
-        .attr("x", svg.node().clientWidth / 2)
-        .attr("y", 26)
-        .attr("text-anchor", "middle")
-        .attr("font-weight", "700")
-        .attr("font-size", "17px")
-        .attr("fill", "#166534")
-        .text(`2025 Goal Receptions • ${goals.length} Total`);
+    g.append("g")
+        .attr("class", "axis")
+        .attr("transform", `translate(0,${h})`)
+        .call(d3.axisBottom(x));
+
+    g.append("g")
+        .attr("class", "axis")
+        .call(d3.axisLeft(y));
 }
 
 // Chart 3: Goal Assists Network (Sankey)
@@ -637,8 +602,20 @@ function generateChart3() {
     const nodeMap = {};
     let idx = 0;
     
-    // Left side (throwers) - sorted by goals thrown
-    playersByThrown.forEach(id => {
+       // Only include players with at least one assist OR one goal received
+    const activePlayerIds = new Set([
+        ...Object.keys(goalsThrown).filter(id => goalsThrown[id] > 0),
+        ...Object.keys(goalsReceived).filter(id => goalsReceived[id] > 0)
+    ]);
+
+    // Re-sort only active players
+    const activePlayersByThrown = playersByThrown.filter(id => goalsThrown[id] > 0);
+    const activePlayersByReceived = playersByReceived.filter(id => goalsReceived[id] > 0);
+
+
+
+    // Left side: only players with assists (sorted by assists)
+    activePlayersByThrown.forEach(id => {
         nodeMap[`${id}-left`] = idx;
         nodes.push({
             id: id,
@@ -649,9 +626,9 @@ function generateChart3() {
         });
         idx++;
     });
-    
-    // Right side (receivers) - sorted by goals received
-    playersByReceived.forEach(id => {
+
+    // Right side: only players with goals received (sorted by goals received)
+    activePlayersByReceived.forEach(id => {
         nodeMap[`${id}-right`] = idx;
         nodes.push({
             id: id,
@@ -671,6 +648,16 @@ function generateChart3() {
         sourceId: link.source,
         targetId: link.target
     }));
+
+    const cleanedLinks = indexedLinks.filter(l =>
+        nodes[l.source] !== undefined && nodes[l.target] !== undefined
+    );
+
+
+    indexedLinks.forEach(l => {
+        if (!nodes[l.source]) console.log("Missing source node:", l);
+        if (!nodes[l.target]) console.log("Missing target node:", l);
+    });
     
     const margin = {top: 40, right: 150, bottom: 40, left: 150};
     const w = svg.node().clientWidth - margin.left - margin.right;
@@ -777,7 +764,7 @@ function generateChart3() {
         .data(nodes)
         .enter()
         .append("rect")
-        .attr("class", "sankey-node")
+        .attr("class", d => `sankey-node ${d.side}`)
         .attr("x", d => d.x0)
         .attr("y", d => d.y0)
         .attr("height", d => d.y1 - d.y0)

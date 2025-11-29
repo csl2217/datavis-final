@@ -1,29 +1,29 @@
 // Team data with UFA team IDs mapped
 const teamsData = [
-    { name: "Atlanta Hustle", city: "Atlanta", state: "GA", lat: 33.7537, lon: -84.3863, div: "South", logo: "logos/atlanta_hustle.png", teamID: "hustle", primaryColor: "#E31837", secondaryColor: "#13294B" },
-    { name: "Austin Sol", city: "Austin", state: "TX", lat: 30.3150, lon: -97.8340, div: "South", logo: "logos/austin_sol.png", teamID: "sol", primaryColor: "#FDB927", secondaryColor: "#552583" },
-    { name: "Boston Glory", city: "Boston", state: "MA", lat: 42.4184, lon: -71.1062, div: "East", logo: "logos/boston_glory.png", teamID: "glory", primaryColor: "#008348", secondaryColor: "#FFB81C" },
-    { name: "Carolina Flyers", city: "Charlotte", state: "NC", lat: 35.2271, lon: -80.8431, div: "South", logo: "logos/carolina_flyers.png", teamID: "flyers", primaryColor: "#0077C0", secondaryColor: "#EF3340" },
-    { name: "Chicago Union", city: "Chicago", state: "IL", lat: 41.8781, lon: -87.6298, div: "Central", logo: "logos/chicago_union.png", teamID: "union", primaryColor: "#CE1141", secondaryColor: "#000000" },
-    { name: "Colorado Summit", city: "Denver", state: "CO", lat: 39.7392, lon: -104.9903, div: "West", logo: "logos/colorado_summit.png", teamID: "summit", primaryColor: "#0E2240", secondaryColor: "#FEC524" },
-    { name: "DC Breeze", city: "Washington", state: "DC", lat: 38.9072, lon: -77.0369, div: "East", logo: "logos/dc_breeze.png", teamID: "breeze", primaryColor: "#002B5C", secondaryColor: "#E31837" },
-    { name: "Detroit Mechanix", city: "Detroit", state: "MI", lat: 42.3314, lon: -83.0458, div: "Central", logo: "logos/detroit_mechanix.png", teamID: "mechanix", primaryColor: "#C8102E", secondaryColor: "#1D42BA" },
-    { name: "Houston Havoc", city: "Houston", state: "TX", lat: 29.7604, lon: -95.3698, div: "South", logo: "logos/houston_havoc.png", teamID: "havoc", primaryColor: "#CE1141", secondaryColor: "#000000" },
+    { name: "Atlanta Hustle", city: "Atlanta", state: "GA", lat: 33.7537, lon: -84.3863, div: "South", logo: "logos/atlanta_hustle.png", teamID: "hustle", primaryColor: "#7817cdff", secondaryColor: "#808080ff" },
+    { name: "Austin Sol", city: "Austin", state: "TX", lat: 30.3150, lon: -97.8340, div: "South", logo: "logos/austin_sol.png", teamID: "sol", primaryColor: "#3535fbff", secondaryColor: "#eb5516ff" },
+    { name: "Boston Glory", city: "Boston", state: "MA", lat: 42.4184, lon: -71.1062, div: "East", logo: "logos/boston_glory.png", teamID: "glory", primaryColor: "#000000ff", secondaryColor: "#d19844ff" },
+    { name: "Carolina Flyers", city: "Charlotte", state: "NC", lat: 35.2271, lon: -80.8431, div: "South", logo: "logos/carolina_flyers.png", teamID: "flyers", primaryColor: "#be1919ff", secondaryColor: "#384380ff" },
+    { name: "Chicago Union", city: "Chicago", state: "IL", lat: 41.8781, lon: -87.6298, div: "Central", logo: "logos/chicago_union.png", teamID: "union", primaryColor: "#0d02aeff", secondaryColor: "#44d5faff" },
+    { name: "Colorado Summit", city: "Denver", state: "CO", lat: 39.7392, lon: -104.9903, div: "West", logo: "logos/colorado_summit.png", teamID: "summit", primaryColor: "#143852ff", secondaryColor: "#90b4c9ff" },
+    { name: "DC Breeze", city: "Washington", state: "DC", lat: 38.9072, lon: -77.0369, div: "East", logo: "logos/dc_breeze.png", teamID: "breeze", primaryColor: "#002B5C", secondaryColor: "#bf0521ff" },
+    { name: "Detroit Mechanix", city: "Detroit", state: "MI", lat: 42.3314, lon: -83.0458, div: "Central", logo: "logos/detroit_mechanix.png", teamID: "mechanix", primaryColor: "#8d0219ff", secondaryColor: "#323232ff" },
+    { name: "Houston Havoc", city: "Houston", state: "TX", lat: 29.7604, lon: -95.3698, div: "South", logo: "logos/houston_havoc.png", teamID: "havoc", primaryColor: "#199a91ff", secondaryColor: "#fcff4bff" },
     { name: "Indianapolis AlleyCats", city: "Indianapolis", state: "IN", lat: 39.7684, lon: -86.1581, div: "Central", logo: "logos/indianapolis_alleycats.png", teamID: "alleycats", primaryColor: "#002D62", secondaryColor: "#FDBB30" },
-    { name: "Los Angeles Aviators", city: "Los Angeles", state: "CA", lat: 34.0522, lon: -118.2437, div: "South", logo: "logos/los_angeles_aviators.png", teamID: "aviators", primaryColor: "#552583", secondaryColor: "#FDB927" },
-    { name: "Madison Radicals", city: "Madison", state: "WI", lat: 43.0731, lon: -89.4012, div: "Central", logo: "logos/madison_radicals.png", teamID: "radicals", primaryColor: "#00471B", secondaryColor: "#EEE1C6" },
-    { name: "Minnesota Wind Chill", city: "Saint Paul", state: "MN", lat: 44.9537, lon: -93.0900, div: "Central", logo: "logos/minnesota_wind_chill.png", teamID: "windchill", primaryColor: "#0C2340", secondaryColor: "#236192" },
-    { name: "Montreal Royal", city: "Montreal", state: "QC", lat: 45.5017, lon: -73.5673, div: "East", logo: "logos/montreal_royal.png", teamID: "royal", primaryColor: "#192168", secondaryColor: "#AF1E2D" },
-    { name: "New York Empire", city: "New York City", state: "NY", lat: 40.7128, lon: -74.0060, div: "East", logo: "logos/new_york_empire.png", teamID: "empire", primaryColor: "#006BB6", secondaryColor: "#F58426" },
-    { name: "Oakland Spiders", city: "Oakland", state: "CA", lat: 37.8044, lon: -122.2711, div: "West", logo: "logos/oakland_spiders.png", teamID: "spiders", primaryColor: "#000000", secondaryColor: "#EF3B24" },
-    { name: "Oregon Steel", city: "Portland", state: "OR", lat: 45.5051, lon: -122.6750, div: "West", logo: "logos/oregon_steel.png", teamID: "steel", primaryColor: "#E03A3E", secondaryColor: "#000000" },
-    { name: "Philadelphia Phoenix", city: "Philadelphia", state: "PA", lat: 39.9526, lon: -75.1652, div: "East", logo: "logos/philadelphia_phoenix.png", teamID: "phoenix", primaryColor: "#006BB6", secondaryColor: "#ED174C" },
-    { name: "Pittsburgh Thunderbirds", city: "Pittsburgh", state: "PA", lat: 40.4406, lon: -79.9959, div: "Central", logo: "logos/pittsburgh_thunderbirds.png", teamID: "thunderbirds", primaryColor: "#FFB612", secondaryColor: "#000000" },
-    { name: "Salt Lake Shred", city: "Salt Lake City", state: "UT", lat: 40.7608, lon: -111.8910, div: "West", logo: "logos/salt_lake_shred.png", teamID: "shred", primaryColor: "#002B5C", secondaryColor: "#F9A01B" },
-    { name: "San Diego Growlers", city: "San Diego", state: "CA", lat: 32.7157, lon: -117.1611, div: "South", logo: "logos/san_diego_growlers.png", teamID: "growlers", primaryColor: "#FFC72C", secondaryColor: "#002D62" },
-    { name: "Seattle Cascades", city: "Seattle", state: "WA", lat: 47.6062, lon: -122.3321, div: "West", logo: "logos/seattle_cascades.png", teamID: "cascades", primaryColor: "#0C2340", secondaryColor: "#5D76A9" },
-    { name: "Toronto Rush", city: "Toronto", state: "ON", lat: 43.6532, lon: -79.3832, div: "East", logo: "logos/toronto_rush.png", teamID: "rush", primaryColor: "#CE1141", secondaryColor: "#000000" },
-    { name: "Vegas Bighorns", city: "Las Vegas", state: "NV", lat: 36.1699, lon: -115.1398, div: "West", logo: "logos/vegas_bighorns.png", teamID: "bighorns", primaryColor: "#B4975A", secondaryColor: "#000000" }
+    { name: "Los Angeles Aviators", city: "Los Angeles", state: "CA", lat: 34.0522, lon: -118.2437, div: "South", logo: "logos/los_angeles_aviators.png", teamID: "aviators", primaryColor: "#a53434ff", secondaryColor: "#96abd6ff" },
+    { name: "Madison Radicals", city: "Madison", state: "WI", lat: 43.0731, lon: -89.4012, div: "Central", logo: "logos/madison_radicals.png", teamID: "radicals", primaryColor: "#1e466dff", secondaryColor: "#c2c449ff" },
+    { name: "Minnesota Wind Chill", city: "Saint Paul", state: "MN", lat: 44.9537, lon: -93.0900, div: "Central", logo: "logos/minnesota_wind_chill.png", teamID: "windchill", primaryColor: "#5c77a9ff", secondaryColor: "#063152ff" },
+    { name: "Montreal Royal", city: "Montreal", state: "QC", lat: 45.5017, lon: -73.5673, div: "East", logo: "logos/montreal_royal.png", teamID: "royal", primaryColor: "#302e74ff", secondaryColor: "#ea7100ff" },
+    { name: "New York Empire", city: "New York City", state: "NY", lat: 40.7128, lon: -74.0060, div: "East", logo: "logos/new_york_empire.png", teamID: "empire", primaryColor: "#4dcb2aff", secondaryColor: "#4d4d4dff" },
+    { name: "Oakland Spiders", city: "Oakland", state: "CA", lat: 37.8044, lon: -122.2711, div: "West", logo: "logos/oakland_spiders.png", teamID: "spiders", primaryColor: "#fec300ff", secondaryColor: "#000000ff" },
+    { name: "Oregon Steel", city: "Portland", state: "OR", lat: 45.5051, lon: -122.6750, div: "West", logo: "logos/oregon_steel.png", teamID: "steel", primaryColor: "#024e74ff", secondaryColor: "#a4035bff" },
+    { name: "Philadelphia Phoenix", city: "Philadelphia", state: "PA", lat: 39.9526, lon: -75.1652, div: "East", logo: "logos/philadelphia_phoenix.png", teamID: "phoenix", primaryColor: "#b80c00ff", secondaryColor: "#ffba24ff" },
+    { name: "Pittsburgh Thunderbirds", city: "Pittsburgh", state: "PA", lat: 40.4406, lon: -79.9959, div: "Central", logo: "logos/pittsburgh_thunderbirds.png", teamID: "thunderbirds", primaryColor: "#ffc516ff", secondaryColor: "#4a4a4aff" },
+    { name: "Salt Lake Shred", city: "Salt Lake City", state: "UT", lat: 40.7608, lon: -111.8910, div: "West", logo: "logos/salt_lake_shred.png", teamID: "shred", primaryColor: "#003cadff", secondaryColor: "#FFC72C" },
+    { name: "San Diego Growlers", city: "San Diego", state: "CA", lat: 32.7157, lon: -117.1611, div: "South", logo: "logos/san_diego_growlers.png", teamID: "growlers", primaryColor: "#e62626ff", secondaryColor: "#000000ff" },
+    { name: "Seattle Cascades", city: "Seattle", state: "WA", lat: 47.6062, lon: -122.3321, div: "West", logo: "logos/seattle_cascades.png", teamID: "cascades", primaryColor: "#0C2340", secondaryColor: "#1879baff" },
+    { name: "Toronto Rush", city: "Toronto", state: "ON", lat: 43.6532, lon: -79.3832, div: "East", logo: "logos/toronto_rush.png", teamID: "rush", primaryColor: "#cf133cff", secondaryColor: "#000000" },
+    { name: "Vegas Bighorns", city: "Las Vegas", state: "NV", lat: 36.1699, lon: -115.1398, div: "West", logo: "logos/vegas_bighorns.png", teamID: "bighorns", primaryColor: "#a7572fff", secondaryColor: "#000000" }
 ];
 
 let currentTeam = null;
@@ -154,6 +154,8 @@ async function fetchGoalData(teamID) {
                 playerNames[player.playerID] = `${player.firstName} ${player.lastName}`;
             });
         }
+        playerNames["unknown_player"] = "Unknown Player";
+
         
         // Fetch events for each game
         for (const gameID of gameIDs) {
@@ -174,7 +176,14 @@ async function fetchGoalData(teamID) {
                     if (events) {
                         events.forEach(event => {
                             if (event.type === 19 && event.thrower && event.receiver) {
-                                const key = `${event.thrower}-${event.receiver}`;
+                                function normalizeID(id) {
+                                    if (!id || id === "unknown") return "unknown_player";
+                                    return id;
+                                }
+                                const thrower = normalizeID(event.thrower);
+                                const receiver = normalizeID(event.receiver);
+
+                                const key = `${thrower}-${receiver}`;
                                 goalConnections[key] = (goalConnections[key] || 0) + 1;
                             }
                         });
@@ -182,7 +191,10 @@ async function fetchGoalData(teamID) {
                 }
             }
         }
-        
+        console.log("Goal event player IDs:", Object.keys(goalConnections));
+        console.log("Player list IDs:", Object.keys(playerNames));
+        console.log("Player list names:", playerNames);
+
         return { goalConnections, playerNames };
     } catch (error) {
         console.error("Error fetching goal data:", error);
@@ -286,7 +298,7 @@ async function showTeamView(team) {
     currentTeam = team;
     document.getElementById("map-view").classList.remove("active");
     document.getElementById("team-view").classList.add("active");
-    
+
     // Apply team colors
     applyTeamColors(team.primaryColor, team.secondaryColor);
     
@@ -320,6 +332,10 @@ function applyTeamColors(primaryColor, secondaryColor) {
     if (teamHeader) {
         teamHeader.style.background = `linear-gradient(135deg, ${primaryColor} 0%, ${secondaryColor} 100%)`;
     }
+
+    // Set Sankey CSS variables
+    document.documentElement.style.setProperty('--primaryColor', primaryColor);
+    document.documentElement.style.setProperty('--secondaryColor', secondaryColor);
     
     // Store colors globally for chart use
     window.currentTeamColors = {
@@ -399,10 +415,15 @@ async function generateChart1() {
         .attr("width", 24)
         .attr("height", d => Math.abs(y(d.pointDiff) - y(0)))
         .attr("fill", d => {
-            if (d.pointDiff > 0) return "#22c55e";
-            if (d.pointDiff < 0) return "#ef4444";
-            return "#fbbf24";
-        })
+    if (d.pointDiff > 0) return "#22c55e";      // Win  → green
+    if (d.pointDiff < 0) return "#ef4444";      // Loss → red
+    return "#fbbf24";                           // Tie  → yellow (rare)
+})
+.style("fill", d => {
+    if (d.pointDiff > 0) return "#22c55e";
+    if (d.pointDiff < 0) return "#ef4444";
+    return "#fbbf24";
+})
         .attr("rx", 4);
 
     // Opponent logos
@@ -411,7 +432,7 @@ async function generateChart1() {
         .attr("width", 28)
         .attr("height", 28)
         .attr("x", -14)
-        .attr("y", d => d.pointDiff >= 0 ? y(d.pointDiff) - 23 : y(d.pointDiff))
+        .attr("y", d => d.pointDiff >= 0 ? y(d.pointDiff) - 28 : y(d.pointDiff))
         .attr("clip-path", "circle(14px at 14px 14px)")
         .on("error", function(event, d) {
             console.error(`Failed to load logo: ${d.opponentLogo}`);
@@ -581,8 +602,20 @@ function generateChart3() {
     const nodeMap = {};
     let idx = 0;
     
-    // Left side (throwers) - sorted by goals thrown
-    playersByThrown.forEach(id => {
+       // Only include players with at least one assist OR one goal received
+    const activePlayerIds = new Set([
+        ...Object.keys(goalsThrown).filter(id => goalsThrown[id] > 0),
+        ...Object.keys(goalsReceived).filter(id => goalsReceived[id] > 0)
+    ]);
+
+    // Re-sort only active players
+    const activePlayersByThrown = playersByThrown.filter(id => goalsThrown[id] > 0);
+    const activePlayersByReceived = playersByReceived.filter(id => goalsReceived[id] > 0);
+
+
+
+    // Left side: only players with assists (sorted by assists)
+    activePlayersByThrown.forEach(id => {
         nodeMap[`${id}-left`] = idx;
         nodes.push({
             id: id,
@@ -593,9 +626,9 @@ function generateChart3() {
         });
         idx++;
     });
-    
-    // Right side (receivers) - sorted by goals received
-    playersByReceived.forEach(id => {
+
+    // Right side: only players with goals received (sorted by goals received)
+    activePlayersByReceived.forEach(id => {
         nodeMap[`${id}-right`] = idx;
         nodes.push({
             id: id,
@@ -615,6 +648,16 @@ function generateChart3() {
         sourceId: link.source,
         targetId: link.target
     }));
+
+    const cleanedLinks = indexedLinks.filter(l =>
+        nodes[l.source] !== undefined && nodes[l.target] !== undefined
+    );
+
+
+    indexedLinks.forEach(l => {
+        if (!nodes[l.source]) console.log("Missing source node:", l);
+        if (!nodes[l.target]) console.log("Missing target node:", l);
+    });
     
     const margin = {top: 40, right: 150, bottom: 40, left: 150};
     const w = svg.node().clientWidth - margin.left - margin.right;
@@ -687,13 +730,13 @@ function generateChart3() {
             
             return path.toString();
         })
-        .attr("stroke", window.currentTeamColors?.primary || "#667eea")
+        .attr("stroke", "#667eea")
         .attr("stroke-width", d => Math.max(2, d.value * 3))
         .attr("stroke-opacity", 0.4)
         .on("mouseover", function(event, d) {
             d3.select(this)
                 .attr("stroke-opacity", 0.7)
-                .attr("stroke", window.currentTeamColors?.secondary || "#764ba2");
+                .attr("stroke", "#764ba2");
             
             const source = nodes[d.source];
             const target = nodes[d.target];
@@ -708,7 +751,7 @@ function generateChart3() {
             if (!selectedPlayer) {
                 d3.select(this)
                     .attr("stroke-opacity", 0.4)
-                    .attr("stroke", window.currentTeamColors?.primary || "#667eea");
+                    .attr("stroke", "#667eea");
             } else {
                 updateFilter();
             }
@@ -721,14 +764,12 @@ function generateChart3() {
         .data(nodes)
         .enter()
         .append("rect")
-        .attr("class", "sankey-node")
+        .attr("class", d => `sankey-node ${d.side}`)
         .attr("x", d => d.x0)
         .attr("y", d => d.y0)
         .attr("height", d => d.y1 - d.y0)
         .attr("width", d => d.x1 - d.x0)
-        .attr("fill", d => d.side === 'left' ? 
-            (window.currentTeamColors?.primary || "#667eea") : 
-            (window.currentTeamColors?.secondary || "#764ba2"))
+        .attr("fill", d => d.side === 'left' ? "#667eea" : "#764ba2")
         .attr("opacity", 1)
         .style("cursor", "pointer");
     
@@ -764,7 +805,7 @@ function generateChart3() {
             if (!selectedPlayer || selectedPlayer !== d.id || selectedSide !== d.side) {
                 d3.select(this)
                     .attr("font-weight", "700")
-                    .attr("fill", window.currentTeamColors?.primary || "#667eea");
+                    .attr("fill", "#667eea");
             }
         })
         .on("mouseout", function(event, d) {
@@ -780,7 +821,7 @@ function generateChart3() {
             // Reset all
             linkPaths
                 .attr("stroke-opacity", 0.4)
-                .attr("stroke", window.currentTeamColors?.primary || "#667eea");
+                .attr("stroke", "#667eea");
             nodeRects
                 .attr("opacity", 1);
             labels
@@ -801,7 +842,7 @@ function generateChart3() {
                 
                 d3.select(this)
                     .attr("stroke-opacity", isRelevant ? 0.7 : 0.05)
-                    .attr("stroke", isRelevant ? (window.currentTeamColors?.secondary || "#764ba2") : (window.currentTeamColors?.primary || "#667eea"));
+                    .attr("stroke", isRelevant ? "#764ba2" : "#667eea");
             });
             
             // Dim non-relevant nodes
@@ -858,7 +899,7 @@ function generateChart3() {
                 d3.select(this)
                     .attr("opacity", isRelevant ? 1 : 0.3)
                     .attr("font-weight", isSelected ? "700" : "500")
-                    .attr("fill", isSelected ? (window.currentTeamColors?.secondary || "#764ba2") : "#333");
+                    .attr("fill", isSelected ? "#764ba2" : "#333");
             });
         }
     }

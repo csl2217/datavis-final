@@ -131,6 +131,7 @@ h1 {
     grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
     gap: 30px;
     margin-top: 20px;
+    grid-auto-rows: minmax(min-content, max-content);
 }
 
 .chart-container {
@@ -138,6 +139,7 @@ h1 {
     padding: 20px;
     border-radius: 8px;
     box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    height: auto;
 }
 
 /* Make Chart 3 span full width */
@@ -161,6 +163,12 @@ h1 {
 #chart3 {
     height: 700px;
 }
+
+#chart4,
+#chart4 svg {
+    height: 800px !important;
+}
+
 
 .axis path,
 .axis line {
@@ -244,3 +252,22 @@ h1 {
     fill: var(--secondaryColor);
     font-weight: 600;
 }
+
+
+/* Default chart height for all charts */
+.chart {
+    height: 300px;
+    display: block;
+    overflow: visible;
+}
+
+/* Make chart4 taller */
+#chart4 {
+    height: 900px !important;
+}
+
+/* Force ONLY chart4's container to grow */
+.chart-container:has(#chart4) {
+    min-height: 1300px;
+}
+

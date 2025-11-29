@@ -29,12 +29,69 @@ const teamsData = [
 let currentTeam = null;
 let teamStats = {};
 let teamGameData = {};
+let teamRosterData = {};
 
 function getTeamName(teamID) {
     const team = teamsData.find(t => t.teamID === teamID);
     return team ? team.name : "Unknown";
 }
 
+async function fetchRosterData(teamID) {
+    try {
+        const currentYear = 2025;
+        
+        // Fetch players for current year only
+        const playersResponse = await fetch(`https://www.backend.ufastats.com/api/v1/players?years=${currentYear}&teamIDs=${teamID}`);
+        const playersData = await playersResponse.json();
+        
+        // Also fetch historical data to count total years
+        const allYearsResponse = await fetch(`https://www.backend.ufastats.com/api/v1/players?years=all&teamIDs=${teamID}`);
+        const allYearsData = await allYearsResponse.json();
+        
+        const roster = [];
+        
+        if (playersData && playersData.data) {
+            playersData.data.forEach(player => {
+                // Find this player in the all-years data to count total years
+                const playerHistory = allYearsData.data.find(p => p.playerID === player.playerID);
+                
+                let yearsOnTeam = 1; // Default to 1 year
+                let allYears = [currentYear];
+                
+                if (playerHistory) {
+                    const yearsPlayed = playerHistory.teams
+                        .filter(t => t.teamID === teamID)
+                        .map(t => t.year);
+                    
+                    allYears = [...new Set(yearsPlayed)].sort((a, b) => a - b);
+                    yearsOnTeam = allYears.length;
+                }
+                
+                roster.push({
+                    playerID: player.playerID,
+                    name: `${player.firstName} ${player.lastName}`,
+                    yearsPlayed: yearsOnTeam,
+                    years: allYears,
+                    jerseyNumber: player.teams[0]?.jerseyNumber || ''
+                });
+            });
+        }
+        
+        // Sort by years played (descending), then by name
+        roster.sort((a, b) => {
+            if (b.yearsPlayed !== a.yearsPlayed) {
+                return b.yearsPlayed - a.yearsPlayed;
+            }
+            return a.name.localeCompare(b.name);
+        });
+        
+        console.log(`Loaded ${roster.length} players for ${teamID} in ${currentYear}`);
+        return roster;
+    } catch (error) {
+        console.error("Error fetching roster data:", error);
+        return [];
+    }
+}
 // Fetch team stats from UFA API
 async function fetchTeamStats() {
     try {
@@ -342,6 +399,10 @@ async function showTeamView(team) {
     // Fetch goal data for Chart 3
     const goalData = await fetchGoalData(team.teamID);
     teamGameData[team.teamID] = goalData;
+
+    // Fetch roster data for Chart 4
+    const rosterData = await fetchRosterData(team.teamID);
+    teamRosterData[team.teamID] = rosterData;
 
     // Generate all charts
     generateChart1();
@@ -976,64 +1037,128 @@ function generateChart3() {
     }
 }
 
-// Chart 4: Win/Loss Distribution
+// Chart 4: Current Year Team Roster with Years of Experience
 function generateChart4() {
-    const stats = teamStats[currentTeam?.teamID];
-    
-    let data;
-    if (stats) {
-        data = [
-            {label: "Wins", value: stats.wins},
-            {label: "Losses", value: stats.losses}
-        ];
-        if (stats.ties > 0) {
-            data.push({label: "Ties", value: stats.ties});
-        }
-    } else {
-        data = [
-            {label: "Wins", value: 0},
-            {label: "Losses", value: 0}
-        ];
-    }
-
     const svg = d3.select("#chart4");
     svg.selectAll("*").remove();
 
-    const w = svg.node().clientWidth;
-    const h = 300;
-    const radius = Math.min(w, h) / 2 - 40;
+    const roster = teamRosterData[currentTeam?.teamID];
+    
+    if (!roster || roster.length === 0) {
+        svg.append("text")
+            .attr("x", svg.node().clientWidth / 2)
+            .attr("y", 150)
+            .attr("text-anchor", "middle")
+            .style("font-size", "16px")
+            .style("fill", "#666")
+            .text("Loading roster data...");
+        return;
+    }
+
+    const margin = {top: 40, right: 30, bottom: 40, left: 180};
+    const w = svg.node().clientWidth - margin.left - margin.right;
+    
+    // Dynamic height based on roster size
+    const barHeight = 25;
+    const barPadding = 5;
+    const h = roster.length * (barHeight + barPadding);
+    
+    // Update SVG height
+    svg.attr("height", h + margin.top + margin.bottom);
 
     const g = svg.append("g")
-        .attr("transform", `translate(${w / 2},${h / 2})`);
+        .attr("transform", `translate(${margin.left},${margin.top})`);
 
-    const color = d3.scaleOrdinal()
-        .domain(data.map(d => d.label))
-        .range(["#3b82f6", "#ef4444", "#fbbf24"]);
-
-    const pie = d3.pie()
-        .value(d => d.value);
-
-    const arc = d3.arc()
-        .innerRadius(0)
-        .outerRadius(radius);
-
-    const arcs = g.selectAll(".arc")
-        .data(pie(data))
-        .enter()
-        .append("g")
-        .attr("class", "arc");
-
-    arcs.append("path")
-        .attr("d", arc)
-        .attr("fill", d => color(d.data.label))
-        .attr("stroke", "white")
-        .attr("stroke-width", 2);
-
-    arcs.append("text")
-        .attr("transform", d => `translate(${arc.centroid(d)})`)
+    // Title
+    svg.append("text")
+        .attr("x", svg.node().clientWidth / 2)
+        .attr("y", 20)
         .attr("text-anchor", "middle")
-        .attr("fill", "white")
+        .style("font-size", "14px")
+        .style("font-weight", "600")
+        .style("fill", "#666")
+        .text(`2025 Team Roster - ${roster.length} Players`);
+
+    const x = d3.scaleLinear()
+        .domain([0, d3.max(roster, d => d.yearsPlayed)])
+        .range([0, w]);
+
+    const y = d3.scaleBand()
+        .domain(roster.map(d => d.name))
+        .range([0, h])
+        .padding(0.2);
+
+    // Bars
+    g.selectAll(".bar")
+        .data(roster)
+        .enter()
+        .append("rect")
+        .attr("class", "bar")
+        .attr("x", 0)
+        .attr("y", d => y(d.name))
+        .attr("width", d => x(d.yearsPlayed))
+        .attr("height", y.bandwidth())
+        .attr("fill", window.currentTeamColors?.primary || "#667eea")
+        .attr("rx", 3)
+        .style("cursor", "pointer")
+        .on("mouseover", function(event, d) {
+            d3.select(this)
+                .attr("fill", window.currentTeamColors?.secondary || "#764ba2");
+            
+            tooltip
+                .style("opacity", 1)
+                .html(`<strong>${d.name}</strong>${d.jerseyNumber ? ` #${d.jerseyNumber}` : ''}<br>Years on team: ${d.yearsPlayed}<br>Seasons: ${d.years.join(', ')}`)
+                .style("left", (event.pageX + 10) + "px")
+                .style("top", (event.pageY - 10) + "px");
+        })
+        .on("mouseout", function() {
+            d3.select(this)
+                .attr("fill", window.currentTeamColors?.primary || "#667eea");
+            tooltip.style("opacity", 0);
+        });
+
+    // Year labels on bars
+    g.selectAll(".year-label")
+        .data(roster)
+        .enter()
+        .append("text")
+        .attr("x", d => x(d.yearsPlayed) + 5)
+        .attr("y", d => y(d.name) + y.bandwidth() / 2)
+        .attr("dy", "0.35em")
         .attr("font-size", "12px")
-        .attr("font-weight", "bold")
-        .text(d => d.data.label);
+        .attr("font-weight", "600")
+        .attr("fill", "#333")
+        .text(d => `${d.yearsPlayed} year${d.yearsPlayed > 1 ? 's' : ''}`);
+
+    // Player names (y-axis)
+    g.append("g")
+        .selectAll("text")
+        .data(roster)
+        .enter()
+        .append("text")
+        .attr("x", -10)
+        .attr("y", d => y(d.name) + y.bandwidth() / 2)
+        .attr("dy", "0.35em")
+        .attr("text-anchor", "end")
+        .attr("font-size", "12px")
+        .attr("font-weight", "500")
+        .attr("fill", "#333")
+        .text(d => d.jerseyNumber ? `${d.name} #${d.jerseyNumber}` : d.name)
+        .style("cursor", "pointer")
+        .on("mouseover", function(event, d) {
+            d3.select(this)
+                .attr("fill", window.currentTeamColors?.primary || "#667eea")
+                .attr("font-weight", "700");
+        })
+        .on("mouseout", function() {
+            d3.select(this)
+                .attr("fill", "#333")
+                .attr("font-weight", "500");
+        });
+
+    // X-axis
+    g.append("g")
+        .attr("class", "axis")
+        .attr("transform", `translate(0,${h})`)
+        .call(d3.axisBottom(x).ticks(Math.min(5, d3.max(roster, d => d.yearsPlayed))));
 }

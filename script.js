@@ -1055,7 +1055,7 @@ function generateChart4() {
         return;
     }
 
-    const margin = {top: 40, right: 30, bottom: 40, left: 180};
+    const margin = {top: 70, right: 30, bottom: 20, left: 180};
     const w = svg.node().clientWidth - margin.left - margin.right;
     
     // Dynamic height based on roster size
@@ -1079,6 +1079,16 @@ function generateChart4() {
         .style("fill", "#666")
         .text(`2025 Team Roster - ${roster.length} Players`);
 
+    // X-axis label at top
+    svg.append("text")
+        .attr("x", svg.node().clientWidth / 2)
+        .attr("y", 45)
+        .attr("text-anchor", "middle")
+        .style("font-size", "13px")
+        .style("font-weight", "500")
+        .style("fill", "#333")
+        .text(`Years with the ${currentTeam.name}`);
+
     const x = d3.scaleLinear()
         .domain([0, d3.max(roster, d => d.yearsPlayed)])
         .range([0, w]);
@@ -1088,7 +1098,13 @@ function generateChart4() {
         .range([0, h])
         .padding(0.2);
 
-    // Bars
+    // X-axis at top
+    g.append("g")
+        .attr("class", "axis")
+        .attr("transform", `translate(0,0)`)
+        .call(d3.axisTop(x).ticks(Math.min(5, d3.max(roster, d => d.yearsPlayed))));
+
+    // Bars - ONLY THESE USE TEAM COLORS
     g.selectAll(".bar")
         .data(roster)
         .enter()
@@ -1147,7 +1163,7 @@ function generateChart4() {
         .style("cursor", "pointer")
         .on("mouseover", function(event, d) {
             d3.select(this)
-                .attr("fill", window.currentTeamColors?.primary || "#667eea")
+                .attr("fill", "#667eea")
                 .attr("font-weight", "700");
         })
         .on("mouseout", function() {
@@ -1155,10 +1171,4 @@ function generateChart4() {
                 .attr("fill", "#333")
                 .attr("font-weight", "500");
         });
-
-    // X-axis
-    g.append("g")
-        .attr("class", "axis")
-        .attr("transform", `translate(0,${h})`)
-        .call(d3.axisBottom(x).ticks(Math.min(5, d3.max(roster, d => d.yearsPlayed))));
 }

@@ -271,3 +271,13 @@ h1 {
     min-height: 1300px;
 }
 
+/* Chart 4 - Team Roster Styling */
+#chart4 .bar {
+    fill: var(--primaryColor);
+    transition: fill 0.3s ease;
+}
+
+#chart4 .bar:hover {
+    fill: var(--secondaryColor);
+    opacity: 0.9;
+}

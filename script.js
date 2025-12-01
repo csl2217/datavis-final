@@ -286,7 +286,7 @@ async function fetchGoalData(teamID) {
 
 // Map dimensions
 const width = document.getElementById('map-container').clientWidth;
-const height = 600;
+const height = 700;
 
 // Create SVG for map
 const svg = d3.select("#map-container")
@@ -297,7 +297,7 @@ const svg = d3.select("#map-container")
 // Create projection
 const projection = d3.geoAlbersUsa()
     .translate([width / 2, height / 2])
-    .scale(1000);
+    .scale(1400);
 
 const path = d3.geoPath().projection(projection);
 

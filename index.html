@@ -17,8 +17,36 @@
 
         <!-- Map View -->
         <div id="map-view" class="view active">
-            <button class="screencast-button" onclick="showVideoView()">🎥 Project Screencast</button>
+            <div class="map-controls">
+                <button class="screencast-button" onclick="showVideoView()">🎥 Project Screencast</button>
+                <button class="compare-button" onclick="showCompareView()">⚖️ Compare Teams</button>
+            </div>
             <div id="map-container"></div>
+        </div>
+
+        <!-- Compare View -->
+        <div id="compare-view" class="view">
+            <button class="back-button" onclick="showMapView()">← Back to Map</button>
+            <div class="compare-header">
+                <h2>Compare Teams</h2>
+                <p>Select two teams to compare their 2025 season statistics</p>
+            </div>
+            <div class="team-selectors">
+                <div class="selector-container">
+                    <label for="team1-select">Team 1:</label>
+                    <select id="team1-select" onchange="updateComparison()">
+                        <option value="">Select a team...</option>
+                    </select>
+                </div>
+                <div class="vs-divider">VS</div>
+                <div class="selector-container">
+                    <label for="team2-select">Team 2:</label>
+                    <select id="team2-select" onchange="updateComparison()">
+                        <option value="">Select a team...</option>
+                    </select>
+                </div>
+            </div>
+            <div id="comparison-content"></div>
         </div>
 
         <!-- Video View -->

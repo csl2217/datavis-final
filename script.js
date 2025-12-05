@@ -430,18 +430,405 @@ function applyTeamColors(primaryColor, secondaryColor) {
     };
 }
 
-// Switch back to map view
+// REPLACE your existing showMapView() function with this:
 function showMapView() {
     document.getElementById("team-view").classList.remove("active");
     document.getElementById("video-view").classList.remove("active");
+    document.getElementById("compare-view").classList.remove("active");
     document.getElementById("map-view").classList.add("active");
 }
 
-// Switch to video view
+// ADD this new function (after showMapView):
 function showVideoView() {
     document.getElementById("map-view").classList.remove("active");
     document.getElementById("team-view").classList.remove("active");
+    document.getElementById("compare-view").classList.remove("active");
     document.getElementById("video-view").classList.add("active");
+}
+
+// ADD this new function:
+function showCompareView() {
+    document.getElementById("map-view").classList.remove("active");
+    document.getElementById("team-view").classList.remove("active");
+    document.getElementById("video-view").classList.remove("active");
+    document.getElementById("compare-view").classList.add("active");
+    populateTeamSelectors();
+}
+
+// ADD this new function:
+function populateTeamSelectors() {
+    const select1 = document.getElementById("team1-select");
+    const select2 = document.getElementById("team2-select");
+    
+    select1.innerHTML = '<option value="">Select a team...</option>';
+    select2.innerHTML = '<option value="">Select a team...</option>';
+    
+    const sortedTeams = [...teamsData].sort((a, b) => a.name.localeCompare(b.name));
+    
+    sortedTeams.forEach(team => {
+        const option1 = document.createElement("option");
+        option1.value = team.teamID;
+        option1.textContent = team.name;
+        select1.appendChild(option1);
+        
+        const option2 = document.createElement("option");
+        option2.value = team.teamID;
+        option2.textContent = team.name;
+        select2.appendChild(option2);
+    });
+}
+
+// ADD this new function (this is the complete updateComparison function):
+async function updateComparison() {
+    const team1ID = document.getElementById("team1-select").value;
+    const team2ID = document.getElementById("team2-select").value;
+    const content = document.getElementById("comparison-content");
+    
+    if (!team1ID || !team2ID) {
+        content.innerHTML = '<p class="comparison-prompt">Please select two teams to compare</p>';
+        return;
+    }
+    
+    if (team1ID === team2ID) {
+        content.innerHTML = '<p class="comparison-prompt">Please select two different teams</p>';
+        return;
+    }
+    
+    content.innerHTML = '<p class="comparison-prompt">Loading comparison data...</p>';
+    
+    const team1 = teamsData.find(t => t.teamID === team1ID);
+    const team2 = teamsData.find(t => t.teamID === team2ID);
+    
+    const team1Games = await fetchTeamGames(team1ID);
+    const team2Games = await fetchTeamGames(team2ID);
+    
+    const team1Stats = teamStats[team1ID] || {};
+    const team2Stats = teamStats[team2ID] || {};
+    
+    const team1Goals = await fetchGoalData(team1ID);
+    const team2Goals = await fetchGoalData(team2ID);
+    
+    const team1TotalGoals = team1Goals.receptionInfo?.length || 0;
+    const team2TotalGoals = team2Goals.receptionInfo?.length || 0;
+    
+    const team1AvgPointDiff = team1Games.length > 0 ? 
+        (team1Games.reduce((sum, g) => sum + g.pointDiff, 0) / team1Games.length).toFixed(1) : 0;
+    const team2AvgPointDiff = team2Games.length > 0 ? 
+        (team2Games.reduce((sum, g) => sum + g.pointDiff, 0) / team2Games.length).toFixed(1) : 0;
+    
+    content.innerHTML = `
+        <div class="comparison-grid">
+            <div class="team-comparison-card" style="border-top: 4px solid ${team1.primaryColor}">
+                <div class="team-comparison-header">
+                    <img src="${team1.logo}" alt="${team1.name}" class="comparison-logo">
+                    <h3>${team1.name}</h3>
+                    <p class="team-location">${team1.city}, ${team1.state}</p>
+                </div>
+                <div class="stats-list">
+                    <div class="stat-row">
+                        <span class="stat-label">Record</span>
+                        <span class="stat-value">${team1Stats.wins || 0}-${team1Stats.losses || 0}${team1Stats.ties > 0 ? `-${team1Stats.ties}` : ''}</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">Division Standing</span>
+                        <span class="stat-value">#${team1Stats.standing || 'N/A'} in ${team1Stats.division || team1.div}</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">Games Played</span>
+                        <span class="stat-value">${team1Games.length}</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">Avg Point Differential</span>
+                        <span class="stat-value ${team1AvgPointDiff > 0 ? 'positive' : team1AvgPointDiff < 0 ? 'negative' : ''}">${team1AvgPointDiff > 0 ? '+' : ''}${team1AvgPointDiff}</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">Total Goals Scored</span>
+                        <span class="stat-value">${team1TotalGoals}</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">Win Percentage</span>
+                        <span class="stat-value">${team1Stats.wins ? ((team1Stats.wins / (team1Stats.wins + team1Stats.losses)) * 100).toFixed(1) : 0}%</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="team-comparison-card" style="border-top: 4px solid ${team2.primaryColor}">
+                <div class="team-comparison-header">
+                    <img src="${team2.logo}" alt="${team2.name}" class="comparison-logo">
+                    <h3>${team2.name}</h3>
+                    <p class="team-location">${team2.city}, ${team2.state}</p>
+                </div>
+                <div class="stats-list">
+                    <div class="stat-row">
+                        <span class="stat-label">Record</span>
+                        <span class="stat-value">${team2Stats.wins || 0}-${team2Stats.losses || 0}${team2Stats.ties > 0 ? `-${team2Stats.ties}` : ''}</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">Division Standing</span>
+                        <span class="stat-value">#${team2Stats.standing || 'N/A'} in ${team2Stats.division || team2.div}</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">Games Played</span>
+                        <span class="stat-value">${team2Games.length}</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">Avg Point Differential</span>
+                        <span class="stat-value ${team2AvgPointDiff > 0 ? 'positive' : team2AvgPointDiff < 0 ? 'negative' : ''}">${team2AvgPointDiff > 0 ? '+' : ''}${team2AvgPointDiff}</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">Total Goals Scored</span>
+                        <span class="stat-value">${team2TotalGoals}</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">Win Percentage</span>
+                        <span class="stat-value">${team2Stats.wins ? ((team2Stats.wins / (team2Stats.wins + team2Stats.losses)) * 100).toFixed(1) : 0}%</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="comparison-charts-section">
+            <h3 class="charts-section-title">Performance Comparison</h3>
+            
+            <div class="comparison-charts-grid">
+                <div class="comparison-chart-container">
+                    <div class="comparison-chart-title">${team1.name} - Point Differential</div>
+                    <svg class="comparison-chart" id="compare-chart1-team1"></svg>
+                </div>
+                <div class="comparison-chart-container">
+                    <div class="comparison-chart-title">${team2.name} - Point Differential</div>
+                    <svg class="comparison-chart" id="compare-chart1-team2"></svg>
+                </div>
+            </div>
+            
+            <div class="comparison-charts-grid">
+                <div class="comparison-chart-container">
+                    <div class="comparison-chart-title">${team1.name} - Endzone Shot Chart</div>
+                    <svg class="comparison-chart" id="compare-chart2-team1"></svg>
+                </div>
+                <div class="comparison-chart-container">
+                    <div class="comparison-chart-title">${team2.name} - Endzone Shot Chart</div>
+                    <svg class="comparison-chart" id="compare-chart2-team2"></svg>
+                </div>
+            </div>
+        </div>
+    `;
+    
+    // Generate comparison charts
+    generateComparisonChart1(team1, team1Games, 'compare-chart1-team1');
+    generateComparisonChart1(team2, team2Games, 'compare-chart1-team2');
+    generateComparisonChart2(team1, team1Goals, 'compare-chart2-team1');
+    generateComparisonChart2(team2, team2Goals, 'compare-chart2-team2');
+}
+
+// Generate Chart 1 for comparison view
+function generateComparisonChart1(team, games, chartId) {
+    const svg = d3.select(`#${chartId}`);
+    svg.selectAll("*").remove();
+    
+    if (games.length === 0) {
+        svg.append("text")
+            .attr("x", "50%")
+            .attr("y", "50%")
+            .attr("text-anchor", "middle")
+            .attr("font-size", "16px")
+            .attr("fill", "#666")
+            .text("No game data available");
+        return;
+    }
+
+    const margin = { top: 40, right: 60, bottom: 50, left: 60 };
+    const width = svg.node().clientWidth - margin.left - margin.right;
+    const height = 300 - margin.top - margin.bottom;
+
+    const g = svg.append("g")
+        .attr("transform", `translate(${margin.left},${margin.top})`);
+
+    const x = d3.scaleBand()
+        .domain(games.map((d, i) => i))
+        .range([0, width])
+        .padding(0.3);
+
+    const maxDiff = d3.max(games, d => Math.abs(d.pointDiff)) || 10;
+    const y = d3.scaleLinear()
+        .domain([-maxDiff, maxDiff])
+        .range([height, 0]);
+
+    g.append("line")
+        .attr("x1", 0)
+        .attr("x2", width)
+        .attr("y1", y(0))
+        .attr("y2", y(0))
+        .attr("stroke", "#666")
+        .attr("stroke-width", 1.5)
+        .attr("stroke-dasharray", "5,5");
+
+    const barGroups = g.selectAll(".bar-group")
+        .data(games)
+        .enter()
+        .append("g")
+        .attr("class", "bar-group")
+        .attr("transform", (d, i) => `translate(${x(i) + x.bandwidth() / 2},0)`);
+
+    barGroups.append("rect")
+        .attr("class", "bar")
+        .attr("x", -12)
+        .attr("y", d => d.pointDiff >= 0 ? y(d.pointDiff) : y(0))
+        .attr("width", 24)
+        .attr("height", d => Math.abs(y(d.pointDiff) - y(0)))
+        .style("fill", d => {
+            if (d.pointDiff > 0) return "#22c55e";
+            if (d.pointDiff < 0) return "#ef4444";
+            return "#fbbf24";
+        })
+        .attr("rx", 4);
+
+    barGroups.append("image")
+        .attr("xlink:href", d => d.opponentLogo)
+        .attr("width", 28)
+        .attr("height", 28)
+        .attr("x", -14)
+        .attr("y", d => d.pointDiff >= 0 ? y(d.pointDiff) - 28 : y(d.pointDiff))
+        .attr("clip-path", "circle(14px at 14px 14px)")
+        .on("error", function(event, d) {
+            d3.select(this).attr("xlink:href", `https://via.placeholder.com/30x30/667eea/ffffff?text=${d.opponentName.substring(0,2)}`);
+        });
+
+    barGroups.append("title")
+        .text(d => `${d.opponentName}\n${Math.abs(d.pointDiff)} point ${d.result}\n${d.date.toLocaleDateString()}`);
+
+    const monthFormat = d3.timeFormat("%b");
+    
+    if (games.length > 0) {
+        g.append("text")
+            .attr("x", 0)
+            .attr("y", height + 35)
+            .attr("text-anchor", "start")
+            .attr("font-size", "12px")
+            .attr("fill", "#666")
+            .text(monthFormat(games[0].date));
+    }
+    
+    let lastMonth = games[0].date.getMonth();
+    
+    games.forEach((game, i) => {
+        if (i === 0) return;
+        
+        const currentMonth = game.date.getMonth();
+        if (currentMonth !== lastMonth) {
+            const xPos = (x(i - 1) + x.bandwidth() + x(i)) / 2;
+            g.append("text")
+                .attr("x", xPos)
+                .attr("y", height + 35)
+                .attr("text-anchor", "middle")
+                .attr("font-size", "12px")
+                .attr("fill", "#666")
+                .text(monthFormat(game.date));
+        }
+        lastMonth = currentMonth;
+    });
+
+    g.append("g")
+        .attr("class", "axis")
+        .call(d3.axisLeft(y).ticks(5));
+}
+
+// Generate Chart 2 for comparison view
+function generateComparisonChart2(team, goalData, chartId) {
+    const svg = d3.select(`#${chartId}`);
+    svg.selectAll("*").remove();
+
+    if (!goalData?.receptionInfo || goalData.receptionInfo.length === 0) {
+        svg.append("text")
+            .attr("x", "50%").attr("y", "50%")
+            .attr("text-anchor", "middle")
+            .attr("fill", "#666")
+            .attr("font-size", "18px")
+            .text("No goal location data");
+        return;
+    }
+
+    const { receptionInfo, playerNames } = goalData;
+
+    const goals = receptionInfo.map(g => ({
+        x: g.x,
+        y: g.y,
+        thrower: playerNames[g.thrower] || g.thrower,
+        receiver: playerNames[g.receiver] || g.receiver,
+        opponent: g.opponent,
+        date: g.date
+    }));
+
+    const margin = { top: 40, right: 40, bottom: 50, left: 60 };
+    const width = svg.node().clientWidth - margin.left - margin.right;
+    const height = 300 - margin.top - margin.bottom;
+
+    const g = svg.append("g")
+        .attr("transform", `translate(${margin.left},${margin.top})`);
+
+    const xScale = d3.scaleLinear().domain([-27, 27]).range([0, width]);
+    const yScale = d3.scaleLinear().domain([100, 120]).range([height, 0]);
+
+    g.append("rect")
+        .attr("width", width).attr("height", height)
+        .attr("fill", "#ecfdf5")
+        .attr("stroke", "#166534")
+        .attr("stroke-width", 4);
+
+    g.append("line")
+        .attr("x1", 0).attr("y1", yScale(100))
+        .attr("x2", width).attr("y2", yScale(100))
+        .attr("stroke", "#dc2626")
+        .attr("stroke-width", 6);
+    
+    g.append("text")
+        .attr("x", width / 2).attr("y", yScale(100) - 12)
+        .attr("text-anchor", "middle")
+        .attr("fill", "#dc2626")
+        .attr("font-weight", "bold")
+        .attr("font-size", "14px")
+        .text("GOAL LINE");
+
+    g.append("line")
+        .attr("x1", 0).attr("y1", yScale(120))
+        .attr("x2", width).attr("y2", yScale(120))
+        .attr("stroke", "#166534")
+        .attr("stroke-width", 3)
+        .attr("stroke-dasharray", "8,6");
+
+    g.selectAll(".goal-dot")
+        .data(goals)
+        .enter()
+        .append("circle")
+        .attr("cx", d => xScale(d.x))
+        .attr("cy", d => yScale(d.y))
+        .attr("r", 8)
+        .attr("fill", "#22c55e")
+        .attr("stroke", "#166534")
+        .attr("stroke-width", 2.5)
+        .attr("opacity", 0.92)
+        .style("cursor", "pointer")
+        .on("mouseover", function(event, d) {
+            d3.select("#tooltip")
+                .style("opacity", 1)
+                .style("left", (event.pageX + 15) + "px")
+                .style("top", (event.pageY - 10) + "px")
+                .html(`
+                    <strong style="font-size:15px;">${d.thrower} to ${d.receiver}</strong><br>
+                    vs ${d.opponent}<br>
+                    ${d.date}
+                `);
+        })
+        .on("mouseout", () => d3.select("#tooltip").style("opacity", 0));
+
+    svg.append("text")
+        .attr("x", svg.node().clientWidth / 2)
+        .attr("y", 26)
+        .attr("text-anchor", "middle")
+        .attr("font-weight", "700")
+        .attr("font-size", "17px")
+        .attr("fill", "#166534")
+        .text(`${goals.length} Total Goals`);
 }
 
 // Chart 1: Performance Over Time

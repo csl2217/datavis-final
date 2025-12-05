@@ -344,3 +344,269 @@ h1 {
 .video-container video {
     background: #000;
 }
+
+/* Map Controls */
+.map-controls {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+}
+
+/* Compare Button */
+.compare-button {
+    display: inline-block;
+    padding: 14px 28px;
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 20px;
+    transition: all 0.3s;
+    box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4);
+}
+
+.compare-button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(5, 150, 105, 0.5);
+}
+
+/* Compare View Styles */
+.compare-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 30px;
+    border-radius: 8px;
+    margin-bottom: 30px;
+    text-align: center;
+}
+
+.compare-header h2 {
+    font-size: 2em;
+    margin-bottom: 10px;
+}
+
+.compare-header p {
+    font-size: 1.1em;
+    opacity: 0.9;
+}
+
+/* Team Selectors */
+.team-selectors {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 30px;
+    margin-bottom: 40px;
+    flex-wrap: wrap;
+}
+
+.selector-container {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.selector-container label {
+    font-weight: 600;
+    font-size: 14px;
+    color: #333;
+}
+
+.selector-container select {
+    padding: 12px 20px;
+    font-size: 16px;
+    border: 2px solid #667eea;
+    border-radius: 8px;
+    background: white;
+    cursor: pointer;
+    min-width: 250px;
+    transition: all 0.3s;
+}
+
+.selector-container select:hover {
+    border-color: #764ba2;
+}
+
+.selector-container select:focus {
+    outline: none;
+    border-color: #764ba2;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
+.vs-divider {
+    font-size: 24px;
+    font-weight: 700;
+    color: #667eea;
+    padding: 0 20px;
+}
+
+/* Comparison Content */
+#comparison-content {
+    min-height: 300px;
+}
+
+.comparison-prompt {
+    text-align: center;
+    font-size: 18px;
+    color: #666;
+    padding: 60px 20px;
+}
+
+.comparison-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+    gap: 30px;
+    margin-top: 20px;
+}
+
+.team-comparison-card {
+    background: #f8f9fa;
+    border-radius: 12px;
+    padding: 30px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.team-comparison-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+}
+
+.team-comparison-header {
+    text-align: center;
+    margin-bottom: 25px;
+    padding-bottom: 20px;
+    border-bottom: 2px solid #e5e7eb;
+}
+
+.comparison-logo {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    margin-bottom: 15px;
+    object-fit: cover;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+
+.team-comparison-header h3 {
+    font-size: 1.5em;
+    margin-bottom: 5px;
+    color: #333;
+}
+
+.team-location {
+    color: #666;
+    font-size: 14px;
+}
+
+.stats-list {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.stat-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 15px;
+    background: white;
+    border-radius: 8px;
+    transition: background 0.2s;
+}
+
+.stat-row:hover {
+    background: #f1f3f5;
+}
+
+.stat-label {
+    font-weight: 600;
+    color: #555;
+    font-size: 14px;
+}
+
+.stat-value {
+    font-weight: 700;
+    color: #333;
+    font-size: 16px;
+}
+
+.stat-value.positive {
+    color: #10b981;
+}
+
+.stat-value.negative {
+    color: #ef4444;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .team-selectors {
+        flex-direction: column;
+        gap: 20px;
+    }
+    
+    .vs-divider {
+        transform: rotate(90deg);
+    }
+    
+    .comparison-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .selector-container select {
+        min-width: 100%;
+    }
+}
+
+/* Comparison Charts Section */
+.comparison-charts-section {
+    margin-top: 50px;
+    padding-top: 30px;
+    border-top: 3px solid #e5e7eb;
+}
+
+.charts-section-title {
+    text-align: center;
+    font-size: 1.8em;
+    color: #333;
+    margin-bottom: 30px;
+    font-weight: 700;
+}
+
+.comparison-charts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+    gap: 30px;
+    margin-bottom: 30px;
+}
+
+.comparison-chart-container {
+    background: #f8f9fa;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.comparison-chart-title {
+    font-size: 1.2em;
+    color: #333;
+    margin-bottom: 15px;
+    font-weight: 600;
+    text-align: center;
+}
+
+.comparison-chart {
+    width: 100%;
+    height: 350px;
+}
+
+@media (max-width: 1200px) {
+    .comparison-charts-grid {
+        grid-template-columns: 1fr;
+    }
+}

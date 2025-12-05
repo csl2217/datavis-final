@@ -281,3 +281,66 @@ h1 {
     fill: var(--secondaryColor);
     opacity: 0.9;
 }
+
+/* Add these styles to your existing styles.css file */
+
+/* Screencast Button */
+.screencast-button {
+    display: inline-block;
+    padding: 14px 28px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 20px;
+    transition: all 0.3s;
+    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+}
+
+.screencast-button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(118, 75, 162, 0.5);
+}
+
+/* Video View Styles */
+.video-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 30px;
+    border-radius: 8px;
+    margin-bottom: 30px;
+    text-align: center;
+}
+
+.video-header h2 {
+    font-size: 2em;
+    margin-bottom: 10px;
+}
+
+.video-header p {
+    font-size: 1.1em;
+    opacity: 0.9;
+}
+
+.video-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    background: #000;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+}
+
+.video-container iframe,
+.video-container video {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    display: block;
+}
+
+.video-container video {
+    background: #000;
+}

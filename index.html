@@ -17,7 +17,33 @@
 
         <!-- Map View -->
         <div id="map-view" class="view active">
+            <button class="screencast-button" onclick="showVideoView()">🎥 Project Screencast</button>
             <div id="map-container"></div>
+        </div>
+
+        <!-- Video View -->
+        <div id="video-view" class="view">
+            <button class="back-button" onclick="showMapView()">← Back to Map</button>
+            <div class="video-header">
+                <h2>Project Screencast</h2>
+                <p>Watch our project demonstration and walkthrough</p>
+            </div>
+            <div class="video-container">
+                <!-- Option 1: YouTube embed (replace VIDEO_ID with your YouTube video ID) -->
+                <iframe 
+                    id="youtube-video"
+                    src="https://www.youtube.com/embed/AUG6UZPj5oA" 
+                    frameborder="0" 
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+                    allowfullscreen>
+                </iframe>
+                
+                <!-- Option 2: MP4 video (uncomment and comment out YouTube if using MP4) -->
+                <!-- <video id="local-video" controls>
+                    <source src="your-video.mp4" type="video/mp4">
+                    Your browser does not support the video tag.
+                </video> -->
+            </div>
         </div>
 
         <!-- Team Detail View -->

@@ -433,7 +433,15 @@ function applyTeamColors(primaryColor, secondaryColor) {
 // Switch back to map view
 function showMapView() {
     document.getElementById("team-view").classList.remove("active");
+    document.getElementById("video-view").classList.remove("active");
     document.getElementById("map-view").classList.add("active");
+}
+
+// Switch to video view
+function showVideoView() {
+    document.getElementById("map-view").classList.remove("active");
+    document.getElementById("team-view").classList.remove("active");
+    document.getElementById("video-view").classList.add("active");
 }
 
 // Chart 1: Performance Over Time

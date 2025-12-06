@@ -21,19 +21,6 @@ An interactive web visualization of UFA (Ultimate Frisbee Association) teams wit
 - **TopoJSON**: Map rendering
 - **UFA Stats API**: Real-time team and player data
 
-## Installation
-
-1. Clone or download this repository
-2. Ensure all files are in the same directory:
-   - `index.html`
-   - `styles.css`
-   - `script.js`
-   - `logos/` folder (with team logos)
-
-3. Open `index.html` in a web browser
-
-No build process or server required - runs entirely in the browser!
-
 ## Usage
 
 ### Viewing the Map
@@ -45,6 +32,11 @@ No build process or server required - runs entirely in the browser!
 - **Chart 2**: Spatial distribution of goal receptions in the endzone
 - **Chart 3**: Interactive assists network - click players to filter connections
 - **Chart 4**: Complete roster sorted by years with the team
+
+### Team Comparison View
+- View overall season stats of two teams side by side
+- View  **Chart 1** (Point differential) for both teams side by side
+-  View  **Chart 2** (Endzone shot chart) for both teams side by side
 
 ### Video Screencast
 Click the "🎥 Project Screencast" button on the main map to watch the project walkthrough.
@@ -59,6 +51,10 @@ This project fetches live data from the UFA Stats API:
 - Goal data
 
 Data is automatically updated for the 2025 season.
+
+## Website and ScreenCast Video
+
+2 Minute Screencast Video: https://youtu.be/AUG6UZPj5oA
 
 ## File Structure
 
@@ -81,5 +77,3 @@ project/
 
 
 ---
-
-**Questions or Issues?** Feel free to open an issue or contribute to the project!
